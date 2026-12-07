@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Artemii Pisarev</title>
   <meta name="description" content="Artemii Pisarev">
   <meta name="theme-color" content="#0a0a0a">
@@ -11,10 +11,7 @@
 </head>
 <body>
 
-  <!-- Icons -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   </svg>
 
@@ -25,101 +22,22 @@
     <a href="#contact">Contact</a>
   </nav>
 
-  <!-- HERO: manual-scroll cover + name intro -->
-  <header class="hero row" id="top">
-    <div class="stage">
-      <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
-      <div class="track" tabindex="0">
-          <figure class="slide" style="--h:28" data-img="images/h1"></figure>
-          <figure class="slide" style="--h:200" data-img="images/h2"></figure>
-          <figure class="slide" style="--h:340" data-img="images/h3"></figure>
-          <figure class="slide" style="--h:95" data-img="images/h4"></figure>
-          <figure class="slide" style="--h:260" data-img="images/h5"></figure>
-          <figure class="slide" style="--h:12" data-img="images/h6"></figure>
-      </div>
-      <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
-    </div>
+  <!-- COVER: photos come from content.js -->
+  <header class="hero" id="top">
+    <div class="carousel" id="cover" tabindex="0" aria-label="Cover photos"><div class="track"></div></div>
     <h1 class="intro" aria-label="Artemii Pisarev">Artemii Pisarev</h1>
   </header>
 
-  <main>
+  <!-- ROWS: built from content.js -->
+  <main id="rows"></main>
 
-    <!-- ROW 1: portrait -->
-    <section class="row" aria-label="Gallery one">
-      <div class="stage">
-        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
-        <div class="track portrait" tabindex="0">
-          <figure class="slide" style="--h:28"  data-img="images/a1"></figure>
-          <figure class="slide" style="--h:200" data-img="images/a2"></figure>
-          <figure class="slide" style="--h:340" data-img="images/a3"></figure>
-          <figure class="slide" style="--h:95"  data-img="images/a4"></figure>
-          <figure class="slide" style="--h:260" data-img="images/a5"></figure>
-          <figure class="slide" style="--h:12"  data-img="images/a6"></figure>
-        </div>
-        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
-      </div>
-      <div class="bar"><i></i></div>
-    </section>
-
-    <!-- ROW 2: wide -->
-    <section class="row" aria-label="Gallery two">
-      <div class="stage">
-        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
-        <div class="track wide" tabindex="0">
-          <figure class="slide" style="--h:210" data-img="images/b1"></figure>
-          <figure class="slide" style="--h:140" data-img="images/b2"></figure>
-          <figure class="slide" style="--h:45"  data-img="images/b3"></figure>
-          <figure class="slide" style="--h:320" data-img="images/b4"></figure>
-        </div>
-        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
-      </div>
-      <div class="bar"><i></i></div>
-    </section>
-
-    <!-- ROW 3: small squares -->
-    <section class="row" aria-label="Gallery three">
-      <div class="stage">
-        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
-        <div class="track square" tabindex="0">
-          <figure class="slide" style="--h:20"  data-img="images/c1"></figure>
-          <figure class="slide" style="--h:180" data-img="images/c2"></figure>
-          <figure class="slide" style="--h:300" data-img="images/c3"></figure>
-          <figure class="slide" style="--h:60"  data-img="images/c4"></figure>
-          <figure class="slide" style="--h:240" data-img="images/c5"></figure>
-          <figure class="slide" style="--h:350" data-img="images/c6"></figure>
-          <figure class="slide" style="--h:120" data-img="images/c7"></figure>
-          <figure class="slide" style="--h:220" data-img="images/c8"></figure>
-        </div>
-        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
-      </div>
-      <div class="bar"><i></i></div>
-    </section>
-
-    <!-- ROW 4: tall -->
-    <section class="row" aria-label="Gallery four">
-      <div class="stage">
-        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
-        <div class="track tall" tabindex="0">
-          <figure class="slide" style="--h:330" data-img="images/d1"></figure>
-          <figure class="slide" style="--h:75"  data-img="images/d2"></figure>
-          <figure class="slide" style="--h:190" data-img="images/d3"></figure>
-          <figure class="slide" style="--h:15"  data-img="images/d4"></figure>
-          <figure class="slide" style="--h:270" data-img="images/d5"></figure>
-        </div>
-        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
-      </div>
-      <div class="bar"><i></i></div>
-    </section>
-
-  </main>
-
-  <!-- COLLECTIONS (named in albums.js) -->
+  <!-- COLLECTIONS: built from content.js -->
   <section class="albums" id="albums">
     <h2 class="section-label">Collections</h2>
     <div class="albums-grid"></div>
   </section>
 
-  <!-- CONTACT (details set in contact.js) -->
+  <!-- CONTACT: set in content.js -->
   <section class="contact" id="contact">
     <h2 class="section-label">Contact</h2>
     <a class="big-link" href="#"></a>
@@ -128,17 +46,18 @@
 
   <footer>Artemii Pisarev</footer>
 
-  <!-- LIGHTBOX -->
+  <!-- FULL-SCREEN VIEWER -->
   <div class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <div class="lb-title"></div>
-    <button class="lb-btn lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
-    <button class="lb-btn lb-prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
-    <div class="lb-stage"></div>
-    <button class="lb-btn lb-next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
+    <div class="lb-scroller"></div>
+    <div class="lb-top">
+      <div class="lb-title"></div>
+      <button class="lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="lb-zone lb-zone-prev" aria-hidden="true"></div>
+    <div class="lb-zone lb-zone-next" aria-hidden="true"></div>
   </div>
 
-  <script src="contact.js"></script>
-  <script src="albums.js"></script>
+  <script src="content.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

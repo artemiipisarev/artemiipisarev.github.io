@@ -1,34 +1,30 @@
-# Photos
+# Editing your site
 
-Drop your photos in this folder and they replace the colored placeholders automatically.
-No code changes needed. Use these exact names (.jpg, .png, .webp or .gif):
+## The easy way: the editor page
 
-| Row | Files |
-|---|---|
-| Cover | h1 to h6 |
-| 1 | a1 to a6 |
-| 2 | b1 to b4 |
-| 3 | c1 to c8 |
-| 4 | d1 to d5 |
+Open `https://artemiipisarev.github.io/admin.html` (or `artemiipisarev.com/admin.html` once your domain is connected).
 
-Example: `a1.jpg`, `b3.webp`, `c8.png`, `h2.gif`
-Use only one file per slot, e.g. `a1.jpg` or `a1.gif`, not both.
+- **Add photos:** click "+ Add photos" on the cover, a row or a collection, or drag photos from your computer onto it.
+  They are shrunk automatically (1800 px on the long side) so the site stays fast. GIFs are kept as they are.
+- **Reorder:** drag a photo onto another one to take its place, or use the arrows that appear on each photo.
+  You can also drag a photo into a different row or collection.
+- **Remove:** click the x on a photo. It disappears from the site but stays in the repo.
+- **Rows:** add, remove and reorder rows, and pick each row's height.
+- **Collections:** name them after trips or people. The first photo is the cover.
+- **Contact:** set your email and links.
+- Click **Publish changes**. The site updates in about a minute.
 
-## Shape and size
+### One-time setup (so Publish works)
 
-The site does not crop or resize your photos. Each one is shown in its own shape (portrait, square or landscape),
-so crop them the way you want before uploading. Every row has a fixed height and the photos sit side by side in it.
-Empty slots show a 4:5 placeholder until a photo is added.
+1. Open the editor and follow the steps in the "Connect to GitHub" box (you make a private token on GitHub, about 2 minutes).
+2. The token is saved only in your browser. Do not share it.
 
-Keep each photo under about 500 KB (around 1600 px on the long side) so the page loads fast.
-GIFs animate on the site. Keep them short and small, under 2 MB.
+## The manual way
 
-## Collections
+Everything is described in `content.js` in the main folder of the repo. Photo names are files in this `images` folder.
+You can upload photos here with **Add file > Upload files** and then add their names to `content.js`.
 
-Collection names live in `albums.js` (in the main folder of the repo), not here.
-Put each collection's pictures in its own folder inside `images/albums/`, named `1.jpg`, `2.jpg`, `3.jpg` and so on.
-Picture 1 is the cover. See the comments at the top of `albums.js` for how to add, rename or remove one.
+## Shapes and sizes
 
-## Contact
-
-Your email and links live in `contact.js` (in the main folder of the repo).
+The site does not crop your photos. Each is shown in its own shape, so crop them the way you like first.
+Keep each photo under about 500 KB. GIFs animate; keep them short and under 2 MB.

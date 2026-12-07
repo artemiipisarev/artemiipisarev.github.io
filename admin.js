@@ -1,0 +1,418 @@
+(() => {
+  'use strict';
+
+  /* Where your site lives on GitHub */
+  const CFG = { owner: 'artemiipisarev', repo: 'artemiipisarev.github.io', branch: 'main' };
+  const MAX_SIDE = 1800;                       // uploaded photos are shrunk to this many pixels on the long side
+  const SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']];
+  const TOKEN_KEY = 'siteEditorToken';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const h = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, '');
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    kids.flat().forEach((c) => e.append(c && c.nodeType ? c : document.createTextNode(c == null ? '' : c)));
+    return e;
+  };
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (_) {} },
+  };
+
+  /* ---------- State ---------- */
+  const normalize = (s) => {
+    s = s || {};
+    return {
+      cover: (s.cover || []).filter(Boolean),
+      rows: (s.rows || []).map((r) => ({
+        title: r.title || '',
+        size: SIZES.some((x) => x[0] === r.size) ? r.size : 'l',
+        photos: (r.photos || []).filter(Boolean),
+      })),
+      collections: (s.collections || []).map((c) => ({ title: c.title || '', photos: (c.photos || []).filter(Boolean) })),
+      contact: {
+        email: (s.contact && s.contact.email) || '',
+        links: ((s.contact && s.contact.links) || []).map((l) => ({ label: l.label || '', url: l.url || '' })),
+      },
+    };
+  };
+  let site = normalize(window.SITE);
+  const pending = new Map();                   // photo path -> { blob, url, uploaded }
+  let dirty = false;
+  let busy = false;
+  let token = store.get(TOKEN_KEY) || '';
+
+  const thumbSrc = (p) => {
+    const pend = pending.get(p);
+    if (pend) return pend.url;
+    return 'images/' + String(p).split('/').map(encodeURIComponent).join('/');
+  };
+
+  /* ---------- Status bar ---------- */
+  function setStatus(msg, kind) {
+    const s = $('#status');
+    s.textContent = msg || '';
+    s.className = kind || '';
+  }
+  function updateBar() {
+    $('#state').textContent = dirty ? 'Unpublished changes' : 'Up to date';
+    $('#state').className = 'state' + (dirty ? ' dirty' : '');
+    $('#publish').disabled = !dirty || busy;
+  }
+  function touch() { dirty = true; updateBar(); }
+  function changed() { dirty = true; renderAll(); updateBar(); }
+
+  /* ---------- Reordering ---------- */
+  let drag = null;
+  function move(list, i, j) {
+    if (j < 0 || j >= list.length) return;
+    const [x] = list.splice(i, 1);
+    list.splice(j, 0, x);
+    changed();
+  }
+  function moveTo(src, i, dst, j) {
+    const [x] = src.splice(i, 1);
+    dst.splice(j, 0, x);             // the photo takes the place of the one it is dropped on
+    changed();
+  }
+
+  /* ---------- Adding photos ---------- */
+  const slug = (s) => s.toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'photo';
+  const rand = () => Math.random().toString(36).slice(2, 6);
+
+  function decodeViaImg(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+      im.src = url;
+    });
+  }
+  async function prepare(file) {
+    const base = slug(file.name) + '-' + rand();
+    if (file.type === 'image/gif' || /\.gif$/i.test(file.name)) return { name: base + '.gif', blob: file, big: file.size > 3e6 };
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (_) { bmp = await decodeViaImg(file); }
+    const bw = bmp.width || bmp.naturalWidth, bh = bmp.height || bmp.naturalHeight;
+    const k = Math.min(1, MAX_SIDE / Math.max(bw, bh));
+    const w = Math.max(1, Math.round(bw * k)), hh = Math.max(1, Math.round(bh * k));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = hh;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, hh);
+    ctx.drawImage(bmp, 0, 0, w, hh);
+    const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.85));
+    return { name: base + '.jpg', blob, big: false };
+  }
+  async function addFiles(list, files) {
+    files = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
+    if (!files.length) return;
+    busy = true; updateBar();
+    setStatus(`Preparing ${files.length} photo${files.length > 1 ? 's' : ''}...`, 'busy');
+    let failed = 0, bigGif = false;
+    for (const f of files) {
+      try {
+        const r = await prepare(f);
+        pending.set(r.name, { blob: r.blob, url: URL.createObjectURL(r.blob), uploaded: false });
+        list.push(r.name);
+        if (r.big) bigGif = true;
+      } catch (_) { failed++; }
+    }
+    busy = false;
+    changed();
+    if (failed) setStatus(`${failed} photo${failed > 1 ? 's' : ''} could not be read. iPhone HEIC photos: export as JPEG first.`, 'warn');
+    else if (bigGif) setStatus('One GIF is over 3 MB. It will work but may load slowly.', 'warn');
+    else setStatus('');
+  }
+
+  /* ---------- Photo strip (drag to reorder, or use the arrow buttons) ---------- */
+  function strip(list) {
+    const wrap = h('div', { class: 'strip' });
+    list.forEach((p, i) => {
+      const img = h('img', { src: thumbSrc(p), alt: '', draggable: 'false' });
+      const t = h('div', { class: 'thumb', draggable: 'true', title: p },
+        img,
+        h('span', { class: 'num' }, String(i + 1)),
+        h('div', { class: 'tools' },
+          h('button', { type: 'button', title: 'Move left', 'aria-label': 'Move left', disabled: i === 0, onclick: () => move(list, i, i - 1) }, '‹'),
+          h('button', { type: 'button', title: 'Move right', 'aria-label': 'Move right', disabled: i === list.length - 1, onclick: () => move(list, i, i + 1) }, '›'),
+          h('button', { type: 'button', class: 'x', title: 'Remove from site', 'aria-label': 'Remove', onclick: () => { list.splice(i, 1); changed(); } }, '×')));
+      img.addEventListener('error', () => t.classList.add('missing'));
+      t.addEventListener('dragstart', (e) => {
+        drag = { list, i };
+        t.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(i));
+      });
+      t.addEventListener('dragend', () => {
+        drag = null;
+        t.classList.remove('dragging');
+        document.querySelectorAll('.over').forEach((x) => x.classList.remove('over'));
+      });
+      t.addEventListener('dragover', (e) => { if (drag) { e.preventDefault(); t.classList.add('over'); } });
+      t.addEventListener('dragleave', () => t.classList.remove('over'));
+      t.addEventListener('drop', (e) => {
+        if (!drag) return;
+        e.preventDefault();
+        e.stopPropagation();
+        moveTo(drag.list, drag.i, list, i);
+      });
+      wrap.append(t);
+    });
+
+    const input = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; addFiles(list, f); });
+    wrap.append(h('label', { class: 'add' }, input, h('span', {}, '+ Add photos')));
+
+    // Dropping on empty space moves a photo to the end; dropping files from your computer uploads them
+    wrap.addEventListener('dragover', (e) => {
+      if (drag || (e.dataTransfer && [...e.dataTransfer.types].includes('Files'))) {
+        e.preventDefault();
+        if (!drag) wrap.classList.add('filedrop');
+      }
+    });
+    wrap.addEventListener('dragleave', (e) => { if (e.target === wrap) wrap.classList.remove('filedrop'); });
+    wrap.addEventListener('drop', (e) => {
+      wrap.classList.remove('filedrop');
+      if (drag) { e.preventDefault(); moveTo(drag.list, drag.i, list, list.length); return; }
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        e.preventDefault();
+        addFiles(list, [...e.dataTransfer.files]);
+      }
+    });
+    return wrap;
+  }
+
+  /* ---------- Sections ---------- */
+  const section = (title, blurb, ...body) =>
+    h('section', { class: 'section' },
+      h('div', { class: 'section-head' }, h('h2', {}, title), blurb ? h('p', {}, blurb) : ''),
+      ...body);
+
+  function rowsSection() {
+    const box = h('div', { class: 'stack' });
+    site.rows.forEach((r, ri) => {
+      const sel = h('select', { onchange: (e) => { r.size = e.target.value; touch(); } },
+        SIZES.map(([k, label]) => h('option', { value: k, selected: r.size === k }, label)));
+      box.append(h('div', { class: 'card' },
+        h('div', { class: 'card-head' },
+          h('strong', {}, `Row ${ri + 1}`),
+          h('label', { class: 'inline' }, 'Name ', h('input', { type: 'text', value: r.title, placeholder: 'optional', oninput: (e) => { r.title = e.target.value; touch(); } })),
+          h('label', { class: 'inline' }, 'Height ', sel),
+          h('span', { class: 'spacer' }),
+          h('button', { type: 'button', class: 'small ghost', disabled: ri === 0, title: 'Move row up', onclick: () => move(site.rows, ri, ri - 1) }, '↑'),
+          h('button', { type: 'button', class: 'small ghost', disabled: ri === site.rows.length - 1, title: 'Move row down', onclick: () => move(site.rows, ri, ri + 1) }, '↓'),
+          h('button', { type: 'button', class: 'small ghost danger', onclick: () => { if (!r.photos.length || confirm('Remove this row from the site? Your uploaded photos stay in the repo.')) { site.rows.splice(ri, 1); changed(); } } }, 'Remove row')),
+        strip(r.photos)));
+    });
+    box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.rows.push({ title: '', size: 'l', photos: [] }); changed(); } }, '+ Add row')));
+    return section('Rows', 'Rows of photos under the cover. Every row loops sideways. Photos keep their own shape, so crop them first if you want a certain ratio.', box);
+  }
+
+  function collectionsSection() {
+    const box = h('div', { class: 'stack' });
+    site.collections.forEach((c, ci) => {
+      box.append(h('div', { class: 'card' },
+        h('div', { class: 'card-head' },
+          h('input', { type: 'text', class: 'title-input', value: c.title, placeholder: 'Collection name, e.g. Bali 2026 or Maya', oninput: (e) => { c.title = e.target.value; touch(); } }),
+          h('button', { type: 'button', class: 'small ghost', disabled: ci === 0, title: 'Move up', onclick: () => move(site.collections, ci, ci - 1) }, '↑'),
+          h('button', { type: 'button', class: 'small ghost', disabled: ci === site.collections.length - 1, title: 'Move down', onclick: () => move(site.collections, ci, ci + 1) }, '↓'),
+          h('button', { type: 'button', class: 'small ghost danger', onclick: () => { if (!c.photos.length || confirm('Remove this collection from the site? Your uploaded photos stay in the repo.')) { site.collections.splice(ci, 1); changed(); } } }, 'Remove')),
+        strip(c.photos),
+        h('p', { class: 'hint' }, 'The first photo is the collection cover.')));
+    });
+    box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.collections.push({ title: '', photos: [] }); changed(); } }, '+ Add collection')));
+    return section('Collections', 'Name them after trips or people. Visitors open a collection from the Collections part of the site.', box);
+  }
+
+  function contactSection() {
+    const C = site.contact;
+    const links = h('div', { class: 'fields' });
+    C.links.forEach((l, li) => {
+      links.append(h('div', { class: 'line' },
+        h('input', { type: 'text', value: l.label, placeholder: 'Label, e.g. Instagram', oninput: (e) => { l.label = e.target.value; touch(); } }),
+        h('input', { type: 'url', value: l.url, placeholder: 'https://...', oninput: (e) => { l.url = e.target.value; touch(); } }),
+        h('button', { type: 'button', class: 'small ghost danger', onclick: () => { C.links.splice(li, 1); changed(); } }, 'Remove')));
+    });
+    return section('Contact', 'Shown in the Contact part of the site.',
+      h('div', { class: 'fields' },
+        h('input', { type: 'email', value: C.email, placeholder: 'Your email address', oninput: (e) => { C.email = e.target.value; touch(); } }),
+        links,
+        h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { C.links.push({ label: '', url: '' }); changed(); } }, '+ Add link'))));
+  }
+
+  function renderAll() {
+    const y = window.scrollY;
+    $('#app').replaceChildren(
+      section('Cover', 'The big photos at the very top. Drag photos to reorder them, or use the arrows that appear on each photo.', strip(site.cover)),
+      rowsSection(),
+      collectionsSection(),
+      contactSection());
+    window.scrollTo(0, y);
+  }
+
+  /* ---------- GitHub ---------- */
+  const API = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}`;
+  async function gh(path, opts = {}) {
+    const r = await fetch(API + path, {
+      ...opts,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+      },
+    });
+    if (!r.ok) {
+      let m = '';
+      try { m = (await r.json()).message || ''; } catch (_) {}
+      const err = new Error(m || r.statusText);
+      err.status = r.status;
+      throw err;
+    }
+    return r.status === 204 ? null : r.json();
+  }
+  const toB64 = (blob) => new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1]);
+    fr.onerror = () => rej(fr.error);
+    fr.readAsDataURL(blob);
+  });
+
+  const HEADER =
+    '// This file controls everything on your site: which photos show, in what order, the collections and your contact details.\n' +
+    '// The easiest way to change it is the editor page: open admin.html on your site (see images/README.md).\n' +
+    '// You can also edit it by hand. Photo names are files inside the "images" folder.\n';
+  function contentText() {
+    const out = {
+      cover: site.cover,
+      rows: site.rows.map((r) => ({ title: r.title || undefined, size: r.size, photos: r.photos })),
+      collections: site.collections.map((c) => ({ title: c.title, photos: c.photos })),
+      contact: { email: site.contact.email, links: site.contact.links.filter((l) => l.url) },
+    };
+    return HEADER + 'window.SITE = ' + JSON.stringify(out, null, 2) + ';\n';
+  }
+
+  async function publish() {
+    if (!token) { setStatus('Connect to GitHub first (see the box at the top).', 'warn'); return; }
+    busy = true; updateBar();
+    try {
+      const used = new Set([...site.cover, ...site.rows.flatMap((r) => r.photos), ...site.collections.flatMap((c) => c.photos)]);
+      const uploads = [...pending].filter(([p, v]) => used.has(p) && !v.uploaded);
+
+      setStatus('Publishing... reading your site');
+      const ref = await gh(`/git/ref/heads/${CFG.branch}`);
+      const headSha = ref.object.sha;
+      const head = await gh(`/git/commits/${headSha}`);
+
+      const entries = [];
+      let n = 0;
+      for (const [p, v] of uploads) {
+        setStatus(`Publishing... uploading photo ${++n} of ${uploads.length}`);
+        const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: await toB64(v.blob), encoding: 'base64' }) });
+        entries.push({ path: 'images/' + p, mode: '100644', type: 'blob', sha: b.sha });
+      }
+      setStatus('Publishing... saving your order');
+      const cb = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: contentText(), encoding: 'utf-8' }) });
+      entries.push({ path: 'content.js', mode: '100644', type: 'blob', sha: cb.sha });
+
+      const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
+      const commit = await gh('/git/commits', {
+        method: 'POST',
+        body: JSON.stringify({ message: 'Update photos and order from the editor', tree: tree.sha, parents: [headSha] }),
+      });
+      await gh(`/git/refs/heads/${CFG.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+
+      uploads.forEach(([, v]) => { v.uploaded = true; });
+      dirty = false;
+      busy = false;
+      updateBar();
+      setStatus('Published. Your site updates in about a minute (refresh it after that).', 'good');
+    } catch (e) {
+      busy = false;
+      updateBar();
+      if (e.status === 401) setStatus('GitHub rejected the token. It may have expired. Reconnect with a new one.', 'bad');
+      else if (e.status === 403 || e.status === 404) setStatus('The token cannot write to your site. When you create it, set "Contents" to "Read and write" for this repository.', 'bad');
+      else setStatus('Could not publish: ' + e.message + ' (nothing was changed).', 'bad');
+    }
+  }
+
+  /* ---------- Connect panel ---------- */
+  const parseContent = (txt) => {
+    const m = txt.match(/window\.SITE\s*=\s*([\s\S]*?);\s*$/);
+    if (!m) throw new Error('parse');
+    return JSON.parse(m[1]);
+  };
+  async function loadLatest() {
+    try {
+      const r = await fetch(`${API}/contents/content.js?ref=${CFG.branch}`, {
+        headers: { Accept: 'application/vnd.github.raw+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' },
+        cache: 'no-store',
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      site = normalize(parseContent(await r.text()));
+      dirty = false;
+      renderAll(); updateBar();
+      setStatus('Loaded the latest version from GitHub.', 'good');
+    } catch (_) { /* keep the copy this page was loaded with */ }
+  }
+  async function connect(value) {
+    token = value.trim();
+    if (!token) return;
+    setStatus('Checking the token...', 'busy');
+    try {
+      await gh('');
+      store.set(TOKEN_KEY, token);
+      renderConnect();
+      setStatus('');
+      await loadLatest();
+    } catch (e) {
+      token = '';
+      setStatus(e.status === 401 || e.status === 404
+        ? 'That token did not work. Check that it is for the repository ' + CFG.repo + '.'
+        : 'Could not reach GitHub: ' + e.message, 'bad');
+    }
+  }
+  function renderConnect() {
+    const box = $('#connect');
+    if (token) {
+      box.replaceChildren(
+        h('h2', {}, 'Connected to GitHub ', h('span', { class: 'ok' }, '✓')),
+        h('p', {}, 'Publishing saves your photos and order straight to your site.'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'small', onclick: loadLatest }, 'Reload from GitHub'),
+          h('button', { type: 'button', class: 'small ghost', onclick: () => { token = ''; store.del(TOKEN_KEY); renderConnect(); } }, 'Disconnect')));
+      return;
+    }
+    const input = h('input', { type: 'password', placeholder: 'Paste your token here', autocomplete: 'off', 'aria-label': 'GitHub token' });
+    box.replaceChildren(
+      h('h2', {}, 'Connect to GitHub (one time)'),
+      h('p', {}, 'To publish from this page, GitHub needs to know it is really you. You create a private key (a token) once. It is saved only in this browser.'),
+      h('ol', {},
+        h('li', {}, 'Open ', h('a', { class: 'link', href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'GitHub: new fine-grained token'), '.'),
+        h('li', {}, 'Name it ', h('b', {}, 'Site editor'), ' and pick an expiry (up to 1 year).'),
+        h('li', {}, 'Repository access: ', h('b', {}, 'Only select repositories'), ' then ', h('b', {}, CFG.repo), '.'),
+        h('li', {}, 'Permissions > Repository permissions > ', h('b', {}, 'Contents: Read and write'), '.'),
+        h('li', {}, 'Click Generate token, copy it, and paste it below.')),
+      h('div', { class: 'row' }, input, h('button', { type: 'button', onclick: () => connect(input.value) }, 'Connect')),
+      h('p', { class: 'hint' }, 'Never share the token. If it leaks, delete it on GitHub and make a new one.'));
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(input.value); });
+  }
+
+  /* ---------- Go ---------- */
+  $('#publish').addEventListener('click', publish);
+  window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  renderConnect();
+  renderAll();
+  updateBar();
+  if (token) loadLatest();
+})();
