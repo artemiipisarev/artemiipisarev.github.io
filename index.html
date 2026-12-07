@@ -4,78 +4,110 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Artemii Pisarev</title>
-  <meta name="description" content="Personal website of Artemii Pisarev.">
-  <style>
-    :root {
-      --bg: #fafaf7;
-      --text: #1c1c1c;
-      --muted: #6b6b66;
-      --accent: #2f5d50;
-      --line: #e4e4de;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #141413;
-        --text: #ececE6;
-        --muted: #9a9a92;
-        --accent: #7fb8a4;
-        --line: #2a2a27;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.65;
-    }
-    main {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 64px 20px 80px;
-    }
-    h1 { font-size: 2.2rem; margin: 0 0 4px; letter-spacing: -0.02em; }
-    .tagline { color: var(--muted); margin: 0 0 40px; font-size: 1.1rem; }
-    section { margin-bottom: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
-    h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; }
-    a { color: var(--accent); }
-    ul { padding-left: 1.2rem; margin: 0; }
-    li { margin-bottom: 8px; }
-    footer { color: var(--muted); font-size: 0.85rem; }
-  </style>
+  <meta name="description" content="Artemii Pisarev">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:title" content="Artemii Pisarev">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <!-- Icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <a class="brand" href="#top">Artemii Pisarev</a>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="orb" aria-hidden="true"></div>
+    <h1>Artemii<br>Pisarev</h1>
+    <span class="cue" aria-hidden="true"></span>
+  </header>
+
   <main>
-    <h1>Artemii Pisarev</h1>
-    <p class="tagline">One line about who you are or what you do.</p>
 
-    <section>
-      <h2>About</h2>
-      <p>
-        Write two or three sentences here: what you are interested in, what you are
-        working on, and what visitors should know about you.
-      </p>
+    <!-- ROW 1: portrait -->
+    <section class="row" aria-label="Gallery one">
+      <div class="stage">
+        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
+        <div class="track portrait" tabindex="0">
+          <figure class="slide" style="--h:28"  data-img="images/a1"></figure>
+          <figure class="slide" style="--h:200" data-img="images/a2"></figure>
+          <figure class="slide" style="--h:340" data-img="images/a3"></figure>
+          <figure class="slide" style="--h:95"  data-img="images/a4"></figure>
+          <figure class="slide" style="--h:260" data-img="images/a5"></figure>
+          <figure class="slide" style="--h:12"  data-img="images/a6"></figure>
+        </div>
+        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="bar"><i></i></div>
     </section>
 
-    <section>
-      <h2>Projects</h2>
-      <ul>
-        <li><strong>Project one</strong> - a short description of what it is and what you did.</li>
-        <li><strong>Project two</strong> - a short description.</li>
-        <li><strong>Project three</strong> - a short description.</li>
-      </ul>
+    <!-- ROW 2: wide -->
+    <section class="row" aria-label="Gallery two">
+      <div class="stage">
+        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
+        <div class="track wide" tabindex="0">
+          <figure class="slide" style="--h:210" data-img="images/b1"></figure>
+          <figure class="slide" style="--h:140" data-img="images/b2"></figure>
+          <figure class="slide" style="--h:45"  data-img="images/b3"></figure>
+          <figure class="slide" style="--h:320" data-img="images/b4"></figure>
+        </div>
+        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="bar"><i></i></div>
     </section>
 
-    <section>
-      <h2>Contact</h2>
-      <p>
-        Email: <a href="mailto:you@example.com">you@example.com</a><br>
-        <a href="https://github.com/your-username">GitHub</a>
-      </p>
+    <!-- ROW 3: small squares -->
+    <section class="row" aria-label="Gallery three">
+      <div class="stage">
+        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
+        <div class="track square" tabindex="0">
+          <figure class="slide" style="--h:20"  data-img="images/c1"></figure>
+          <figure class="slide" style="--h:180" data-img="images/c2"></figure>
+          <figure class="slide" style="--h:300" data-img="images/c3"></figure>
+          <figure class="slide" style="--h:60"  data-img="images/c4"></figure>
+          <figure class="slide" style="--h:240" data-img="images/c5"></figure>
+          <figure class="slide" style="--h:350" data-img="images/c6"></figure>
+          <figure class="slide" style="--h:120" data-img="images/c7"></figure>
+          <figure class="slide" style="--h:220" data-img="images/c8"></figure>
+        </div>
+        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="bar"><i></i></div>
     </section>
 
-    <footer>&copy; 2026 Artemii Pisarev</footer>
+    <!-- ROW 4: tall -->
+    <section class="row" aria-label="Gallery four">
+      <div class="stage">
+        <button class="arrow prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
+        <div class="track tall" tabindex="0">
+          <figure class="slide" style="--h:330" data-img="images/d1"></figure>
+          <figure class="slide" style="--h:75"  data-img="images/d2"></figure>
+          <figure class="slide" style="--h:190" data-img="images/d3"></figure>
+          <figure class="slide" style="--h:15"  data-img="images/d4"></figure>
+          <figure class="slide" style="--h:270" data-img="images/d5"></figure>
+        </div>
+        <button class="arrow next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="bar"><i></i></div>
+    </section>
+
   </main>
+
+  <footer>Artemii Pisarev</footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button class="lb-btn lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
+    <button class="lb-btn lb-prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
+    <div class="lb-stage"></div>
+    <button class="lb-btn lb-next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
