@@ -6,7 +6,8 @@
 //   photos - how many pictures are in it
 //
 // Put the pictures in that folder named 1.jpg, 2.jpg, 3.jpg ... (.png, .webp or .gif also work).
-// Picture 1 is the album cover. Use 4:5 portrait, 1080 x 1350 px, under 500 KB each.
+// Picture 1 is the album cover. Any shape works (the site shows each picture as it is),
+// so crop them the way you like first. Keep each under 500 KB.
 //
 // Example:  { title: "Bali 2026", folder: "images/albums/bali", photos: 12 },
 //

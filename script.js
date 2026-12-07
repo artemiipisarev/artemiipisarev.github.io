@@ -17,7 +17,12 @@
       img.onload = () => {
         el.style.backgroundImage = `url("${url}")`;
         el.dataset.full = url;
+        // Show the photo at its own shape (any size or ratio works)
+        if (img.naturalWidth && img.naturalHeight) {
+          el.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(4));
+        }
         if (onPhoto) onPhoto(el);
+        window.dispatchEvent(new Event('resize')); // let each row refresh its arrows and bar
       };
       img.onerror = tryNext;
       img.src = url;
@@ -227,4 +232,46 @@
 
     update();
   });
+
+  /* ---------- Contact (details come from contact.js) ---------- */
+  const C = window.CONTACT || {};
+  const contact = document.querySelector('.contact');
+  const mail = contact.querySelector('.big-link');
+  const linkBox = contact.querySelector('.contact-links');
+  if (C.email) {
+    mail.href = `mailto:${C.email}`;
+    mail.textContent = C.email;
+  } else {
+    mail.remove();
+  }
+  (C.links || []).forEach((l) => {
+    const a = document.createElement('a');
+    a.href = l.url;
+    a.textContent = l.label;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    linkBox.appendChild(a);
+  });
+  if (!C.email && !(C.links || []).length) contact.hidden = true;
+
+  /* ---------- Top bar: highlight the section you are in ---------- */
+  const navLinks = [...document.querySelectorAll('.topbar a')];
+  const navTargets = navLinks.map((a) => document.querySelector(a.getAttribute('href')));
+  navLinks.forEach((a, i) => {
+    if (!navTargets[i] || navTargets[i].hidden) a.hidden = true;
+  });
+  const markNav = () => {
+    const y = window.scrollY + window.innerHeight * 0.4;
+    let k = 0;
+    navTargets.forEach((t, i) => { if (t && !t.hidden && t.offsetTop <= y) k = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      for (let i = navTargets.length - 1; i >= 0; i--) {
+        if (navTargets[i] && !navTargets[i].hidden) { k = i; break; }
+      }
+    }
+    navLinks.forEach((a, i) => a.classList.toggle('on', i === k));
+  };
+  window.addEventListener('scroll', markNav, { passive: true });
+  window.addEventListener('resize', markNav);
+  markNav();
 })();
