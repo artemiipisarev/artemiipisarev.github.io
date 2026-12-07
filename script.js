@@ -9,30 +9,6 @@
 
   /* ---------- Cover: name intro (letters fade in, then it disappears) ---------- */
   const hero = $('.hero');
-  const intro = $('.intro', hero);
-  const name = intro.textContent.trim();
-  intro.textContent = '';
-  [...name].forEach((c, n) => {
-    const s = document.createElement('span');
-    s.className = 'ch';
-    s.style.setProperty('--n', n);
-    s.setAttribute('aria-hidden', 'true');
-    s.textContent = c === ' ' ? ' ' : c;
-    intro.appendChild(s);
-  });
-
-  // Play the name animation now, and again each time you scroll back up to the top
-  const playIntro = () => {
-    intro.classList.remove('play');
-    void intro.offsetWidth;
-    intro.classList.add('play');
-  };
-  playIntro();
-  let away = false;
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > window.innerHeight * 0.4) away = true;
-    else if (away && window.scrollY < 24) { away = false; playIntro(); }
-  }, { passive: true });
 
   /* ---------- Full-screen viewer ---------- */
   const lb = $('.lb');
@@ -472,10 +448,8 @@
   navLinks.forEach((a, i) => { if (!navTargets[i] || navTargets[i].hidden) a.hidden = true; });
   const bar = $('.topbar');
   const markNav = () => {
-    // The header slides in once you have scrolled down past most of the cover
-    // (sooner if the page is short, so it always appears)
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    bar.classList.toggle('show', window.scrollY > Math.max(60, Math.min(window.innerHeight * 0.5, maxScroll * 0.5)));
+    // The header (Home, Collections, Contact) slides in as soon as you scroll down a little
+    bar.classList.toggle('show', window.scrollY > 40);
     const y = window.scrollY + window.innerHeight * 0.4;
     let k = 0;
     navTargets.forEach((t, i) => { if (t && !t.hidden && t.offsetTop <= y) k = i; });
