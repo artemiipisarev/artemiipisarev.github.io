@@ -4,7 +4,7 @@
   /* ---------- Photo loader ----------
      Put a file called images/a1.jpg (or .png / .webp) in the repo and it
      replaces the gradient on that slide. No HTML edits needed. */
-  const exts = ['jpg', 'png', 'webp'];
+  const exts = ['jpg', 'png', 'webp', 'gif'];
   let onPhoto = null;
   function loadPhoto(el) {
     const base = el.dataset.img;

@@ -5,7 +5,7 @@
 //   folder - where its photos live, inside the repo's "images/albums" folder
 //   photos - how many pictures are in it
 //
-// Put the pictures in that folder named 1.jpg, 2.jpg, 3.jpg ... (.png or .webp also work).
+// Put the pictures in that folder named 1.jpg, 2.jpg, 3.jpg ... (.png, .webp or .gif also work).
 // Picture 1 is the album cover. Use 4:5 portrait, 1080 x 1350 px, under 500 KB each.
 //
 // Example:  { title: "Bali 2026", folder: "images/albums/bali", photos: 12 },

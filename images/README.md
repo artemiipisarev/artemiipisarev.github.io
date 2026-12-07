@@ -11,7 +11,10 @@ No code changes needed. Use these exact names (.jpg, .png or .webp):
 | 3 | c1 to c8 |
 | 4 | d1 to d5 |
 
-Example: `a1.jpg`, `b3.webp`, `c8.png`
+Example: `a1.jpg`, `b3.webp`, `c8.png`, `h2.gif`
+
+GIFs work too (they animate on the site). Keep them short and small, ideally 540 x 675 px (4:5) and under 2 MB,
+because large GIFs make the page slow. Use only one file per slot, e.g. `a1.jpg` or `a1.gif`, not both.
 
 ## Albums
 
