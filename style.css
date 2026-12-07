@@ -107,15 +107,17 @@ a { color: inherit; text-decoration: none; }
   text-shadow: 0 0 22px var(--halo, rgba(0,0,0,.45)), 0 0 3px var(--halo, rgba(0,0,0,.35));
   pointer-events: none;
 }
-.intro .ch {
-  display: inline-block;
-  opacity: 0;
-  filter: blur(8px);
-  transform: translateY(.6em);
+.intro .ch { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(.6em); }
+/* script.js adds .play on load and again each time you come back to the top */
+.intro.play { animation: introOut .9s ease 3.6s forwards; }
+.intro.play .ch {
   animation: chIn 1s var(--ease) forwards;
   animation-delay: calc(var(--n) * 70ms + 500ms);
 }
 @keyframes chIn { to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes introOut { to { opacity: 0; } }          /* the simple fade away */
+.hero.empty .intro, .hero.empty .intro.play { animation: none; }
+.hero.empty .intro .ch, .hero.empty .intro.play .ch { animation: none; opacity: 1; filter: none; transform: none; }
 
 /* ---------- Rows (built from content.js, flush against each other) ---------- */
 .row { --rh: min(64vh, 540px); }
@@ -324,5 +326,5 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .intro .ch { animation: none; opacity: 1; filter: none; transform: none; }
+  .intro .ch, .intro.play .ch { animation: none; opacity: 1; filter: none; transform: none; }
 }

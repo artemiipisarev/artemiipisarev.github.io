@@ -21,6 +21,19 @@
     intro.appendChild(s);
   });
 
+  // Play the name animation now, and again each time you scroll back up to the top
+  const playIntro = () => {
+    intro.classList.remove('play');
+    void intro.offsetWidth;
+    intro.classList.add('play');
+  };
+  playIntro();
+  let away = false;
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > window.innerHeight * 0.4) away = true;
+    else if (away && window.scrollY < 24) { away = false; playIntro(); }
+  }, { passive: true });
+
   /* ---------- Full-screen viewer ---------- */
   const lb = $('.lb');
   const sc = $('.lb-scroller', lb);
