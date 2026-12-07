@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artemii Pisarev</title>
+  <meta name="description" content="Personal website of Artemii Pisarev.">
+  <style>
+    :root {
+      --bg: #fafaf7;
+      --text: #1c1c1c;
+      --muted: #6b6b66;
+      --accent: #2f5d50;
+      --line: #e4e4de;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --text: #ececE6;
+        --muted: #9a9a92;
+        --accent: #7fb8a4;
+        --line: #2a2a27;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 64px 20px 80px;
+    }
+    h1 { font-size: 2.2rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .tagline { color: var(--muted); margin: 0 0 40px; font-size: 1.1rem; }
+    section { margin-bottom: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+    h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; }
+    a { color: var(--accent); }
+    ul { padding-left: 1.2rem; margin: 0; }
+    li { margin-bottom: 8px; }
+    footer { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Artemii Pisarev</h1>
+    <p class="tagline">One line about who you are or what you do.</p>
+
+    <section>
+      <h2>About</h2>
+      <p>
+        Write two or three sentences here: what you are interested in, what you are
+        working on, and what visitors should know about you.
+      </p>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <ul>
+        <li><strong>Project one</strong> - a short description of what it is and what you did.</li>
+        <li><strong>Project two</strong> - a short description.</li>
+        <li><strong>Project three</strong> - a short description.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        Email: <a href="mailto:you@example.com">you@example.com</a><br>
+        <a href="https://github.com/your-username">GitHub</a>
+      </p>
+    </section>
+
+    <footer>&copy; 2026 Artemii Pisarev</footer>
+  </main>
+</body>
+</html>
