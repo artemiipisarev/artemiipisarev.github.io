@@ -1,14 +1,13 @@
 (() => {
   document.documentElement.classList.add('js');
 
-  const slides = [...document.querySelectorAll('.slide')];
-
-  /* ---------- Auto-load photos from /images ----------
+  /* ---------- Photo loader ----------
      Put a file called images/a1.jpg (or .png / .webp) in the repo and it
-     replaces the gradient on the first slide of row one. No HTML edits needed. */
+     replaces the gradient on that slide. No HTML edits needed. */
   const exts = ['jpg', 'png', 'webp'];
-  document.querySelectorAll('[data-img]').forEach((slide) => {
-    const base = slide.dataset.img;
+  let onPhoto = null;
+  function loadPhoto(el) {
+    const base = el.dataset.img;
     if (!base) return;
     let n = 0;
     const tryNext = () => {
@@ -16,14 +15,66 @@
       const url = `${base}.${exts[n++]}`;
       const img = new Image();
       img.onload = () => {
-        slide.style.backgroundImage = `url("${url}")`;
-        slide.dataset.full = url;
+        el.style.backgroundImage = `url("${url}")`;
+        el.dataset.full = url;
+        if (onPhoto) onPhoto(el);
       };
       img.onerror = tryNext;
       img.src = url;
     };
     tryNext();
+  }
+
+  /* ---------- Albums (names and photo counts come from albums.js) ---------- */
+  let openAlbum = () => {};
+  const albums = window.ALBUMS || [];
+  const albumsSection = document.querySelector('.albums');
+  const grid = albumsSection.querySelector('.albums-grid');
+  if (!albums.length) albumsSection.hidden = true;
+
+  albums.forEach((a, ai) => {
+    const hue = (ai * 67 + 28) % 360;
+    const fig = document.createElement('figure');
+    fig.className = 'album';
+    fig.tabIndex = 0;
+    fig.setAttribute('role', 'button');
+    fig.setAttribute('aria-label', a.title);
+
+    const cover = document.createElement('div');
+    cover.className = 'slide cover';
+    cover.style.setProperty('--h', hue);
+    cover.dataset.img = `${a.folder}/1`;
+
+    const cap = document.createElement('figcaption');
+    const t = document.createElement('span');
+    t.textContent = a.title;
+    const c = document.createElement('small');
+    c.textContent = a.photos;
+    cap.append(t, c);
+
+    // Hidden photo elements: loaded only when the album is opened
+    const box = document.createElement('div');
+    box.hidden = true;
+    const items = [];
+    for (let k = 1; k <= a.photos; k++) {
+      const p = document.createElement('div');
+      p.className = 'slide';
+      p.style.setProperty('--h', (hue + k * 9) % 360);
+      p.dataset.src = `${a.folder}/${k}`;
+      box.appendChild(p);
+      items.push(p);
+    }
+
+    fig.append(cover, cap, box);
+    fig.addEventListener('click', () => openAlbum(a, items));
+    fig.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlbum(a, items); }
+    });
+    grid.appendChild(fig);
   });
+
+  const slides = [...document.querySelectorAll('.slide')];
+  document.querySelectorAll('[data-img]').forEach(loadPhoto);
 
   /* ---------- Fade slides in as they enter view ---------- */
   const io = new IntersectionObserver((entries) => {
@@ -53,8 +104,10 @@
   /* ---------- Lightbox ---------- */
   const lb = document.querySelector('.lb');
   const stage = lb.querySelector('.lb-stage');
+  const lbTitle = lb.querySelector('.lb-title');
   let group = [];
   let idx = 0;
+  let title = '';
 
   const show = (i) => {
     idx = (i + group.length) % group.length;
@@ -64,9 +117,16 @@
     stage.style.backgroundImage = full
       ? `url("${full}")`
       : getComputedStyle(s).backgroundImage;
+    lbTitle.textContent = title;
+    if (title) {
+      const n = document.createElement('small');
+      n.textContent = `${idx + 1} / ${group.length}`;
+      lbTitle.appendChild(n);
+    }
   };
-  const openLb = (g, i) => {
+  const openLb = (g, i, t = '') => {
     group = g;
+    title = t;
     show(i);
     lb.hidden = false;
     document.body.classList.add('lock');
@@ -87,6 +147,15 @@
     if (e.key === 'ArrowLeft') show(idx - 1);
     if (e.key === 'ArrowRight') show(idx + 1);
   });
+
+  // Opening an album loads its photos; a photo that finishes loading refreshes the viewer
+  openAlbum = (a, items) => {
+    items.forEach((el) => {
+      if (!el.dataset.img) { el.dataset.img = el.dataset.src; loadPhoto(el); }
+    });
+    openLb(items, 0, a.title);
+  };
+  onPhoto = (el) => { if (!lb.hidden && group[idx] === el) show(idx); };
 
   /* ---------- Each row: arrows, progress bar, drag ---------- */
   document.querySelectorAll('.row').forEach((row) => {

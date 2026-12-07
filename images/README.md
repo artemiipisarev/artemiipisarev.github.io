@@ -13,6 +13,12 @@ No code changes needed. Use these exact names (.jpg, .png or .webp):
 
 Example: `a1.jpg`, `b3.webp`, `c8.png`
 
+## Albums
+
+Album names live in `albums.js` (in the main folder of the repo), not here.
+Put each album's pictures in its own folder inside `images/albums/`, named `1.jpg`, `2.jpg`, `3.jpg` and so on.
+Picture 1 is the album cover. See the comments at the top of `albums.js` for how to add, rename or remove an album.
+
 ## Size: Instagram portrait (4:5)
 
 Every picture on the site is shown as Instagram portrait, 4:5.

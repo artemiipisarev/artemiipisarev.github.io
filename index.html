@@ -106,16 +106,24 @@
 
   </main>
 
+  <!-- ALBUMS (named in albums.js) -->
+  <section class="albums" id="albums">
+    <h2 class="albums-label">Albums</h2>
+    <div class="albums-grid"></div>
+  </section>
+
   <footer>Artemii Pisarev</footer>
 
   <!-- LIGHTBOX -->
   <div class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="lb-title"></div>
     <button class="lb-btn lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
     <button class="lb-btn lb-prev" aria-label="Previous"><svg class="i"><use href="#i-left"/></svg></button>
     <div class="lb-stage"></div>
     <button class="lb-btn lb-next" aria-label="Next"><svg class="i"><use href="#i-right"/></svg></button>
   </div>
 
+  <script src="albums.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
