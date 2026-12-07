@@ -50,54 +50,6 @@
     intro.appendChild(s);
   });
 
-  /* ---------- Cover: slideshow ---------- */
-  const hs = [...hero.querySelectorAll('.hslide')];
-  const dotsBox = hero.querySelector('.dots');
-  const DUR = 5500;
-  const auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  hero.style.setProperty('--dur', `${DUR}ms`);
-
-  const dots = hs.map((_, k) => {
-    const b = document.createElement('button');
-    b.setAttribute('aria-label', `Slide ${k + 1}`);
-    b.appendChild(document.createElement('i'));
-    b.addEventListener('click', () => go(k));
-    dotsBox.appendChild(b);
-    return b;
-  });
-
-  let cur = 0;
-  let timer = null;
-  const restart = () => {
-    clearInterval(timer);
-    if (auto && !document.hidden) timer = setInterval(() => go(cur + 1), DUR);
-  };
-  const go = (i) => {
-    cur = (i + hs.length) % hs.length;
-    hs.forEach((s, k) => s.classList.toggle('active', k === cur));
-    dots.forEach((d, k) => {
-      d.classList.remove('on');
-      if (k === cur) { void d.offsetWidth; d.classList.add('on'); }
-    });
-    restart();
-  };
-
-  hero.querySelector('.prev').addEventListener('click', () => go(cur - 1));
-  hero.querySelector('.next').addEventListener('click', () => go(cur + 1));
-  document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : go(cur)));
-
-  // Swipe / drag on the cover
-  let sx = null;
-  hero.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) sx = e.clientX; });
-  window.addEventListener('pointerup', (e) => {
-    if (sx === null) return;
-    const dx = e.clientX - sx;
-    sx = null;
-    if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
-  });
-
-  go(0);
-
   /* ---------- Lightbox ---------- */
   const lb = document.querySelector('.lb');
   const stage = lb.querySelector('.lb-stage');
@@ -156,6 +108,7 @@
       const left = track.scrollLeft;
       prev.disabled = left <= 2;
       next.disabled = left >= max - 2;
+      if (!thumb) return;
       const ratio = track.clientWidth / track.scrollWidth;
       thumb.style.width = `${ratio * 100}%`;
       const t = max > 0 ? (left / max) * (1 / ratio - 1) * 100 : 0;
