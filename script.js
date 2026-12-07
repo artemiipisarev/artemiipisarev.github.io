@@ -111,11 +111,11 @@
   });
 
   /* ---------- Carousel: drag with momentum, loops forever, no gaps ---------- */
-  function buildCarousel(car, files, title) {
+  function buildCarousel(car, files, title, opts = {}) {
     const track = $('.track', car);
     const N = files.length;
     const loop = N > 1;
-    let setW = 0, x = 0, v = 0, raf = 0, last = 0;
+    let setW = 0, slideW = 0, x = 0, v = 0, raf = 0, last = 0, wheelT = 0;
 
     const applyAR = (img) => {
       if (img.naturalWidth && img.naturalHeight) {
@@ -125,7 +125,11 @@
 
     // Catch photo load/error for the originals and for the loop copies
     track.addEventListener('load', (e) => {
-      if (e.target.tagName === 'IMG') { applyAR(e.target); layout(); }
+      if (e.target.tagName === 'IMG') {
+        applyAR(e.target);
+        layout();
+        if (opts.onPhoto) opts.onPhoto(e.target, +e.target.parentElement.dataset.i);
+      }
     }, true);
     track.addEventListener('error', (e) => {
       if (e.target.tagName === 'IMG') e.target.parentElement.classList.add('missing');
@@ -146,10 +150,15 @@
     });
     const originals = [...track.children];
 
-    const render = () => { track.style.transform = `translate3d(${-x}px,0,0)`; };
+    const render = () => {
+      track.style.transform = `translate3d(${-x}px,0,0)`;
+      if (opts.onMove && slideW) opts.onMove(x / slideW);
+    };
     const wrap = () => { if (loop && setW > 0) x = ((x % setW) + setW) % setW; };
 
     function layout() {
+      if (opts.snap) car.style.setProperty('--cw', car.clientWidth + 'px');   // full-screen slides
+      slideW = originals[0].getBoundingClientRect().width;
       setW = originals.reduce((s, el) => s + el.getBoundingClientRect().width, 0);
       if (!loop || !setW) { render(); return; }
       // Enough copies that the screen is always full, however few photos there are
@@ -186,6 +195,21 @@
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     };
     const stop = () => { v = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+
+    // Full-screen carousels settle neatly on a photo after you let go
+    const tweenTo = (target, dur = 560) => {
+      stop();
+      const from = x, t0 = performance.now();
+      const stepT = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        x = from + (target - from) * (1 - Math.pow(1 - k, 4));
+        wrap();
+        render();
+        raf = k < 1 ? requestAnimationFrame(stepT) : 0;
+      };
+      raf = requestAnimationFrame(stepT);
+    };
+    const snapNow = (bias = 0) => tweenTo(Math.round((x + bias) / slideW) * slideW);
 
     // Drag (mouse, finger or pen); vertical swipes still scroll the page
     let id = null, sx = 0, sy = 0, lx = 0, intent = null, moved = false, samples = [];
@@ -230,8 +254,9 @@
       if (s.length > 1) {
         const a = s[0], b = s[s.length - 1];
         v = Math.max(-4, Math.min(4, -(b[1] - a[1]) / Math.max(1, b[0] - a[0])));
-        glide();
       }
+      if (opts.snap) { const bias = v * 320; v = 0; snapNow(bias); }
+      else if (s.length > 1) glide();
     };
     car.addEventListener('pointerup', end);
     car.addEventListener('pointercancel', end);
@@ -246,13 +271,17 @@
       x += dx;
       wrap();
       render();
+      if (opts.snap) { clearTimeout(wheelT); wheelT = setTimeout(() => snapNow(dx * 20), 140); }
     }, { passive: false });
 
     // Keyboard
     car.addEventListener('keydown', (e) => {
       if (!loop) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); v += 1.4; glide(); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); v -= 1.4; glide(); }
+      const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      if (opts.snap) tweenTo((Math.round(x / slideW) + dir) * slideW);
+      else { v += dir * 1.4; glide(); }
     });
 
     // Tap a photo to open it full screen (ignored right after a drag)
@@ -266,10 +295,83 @@
     layout();
   }
 
-  /* ---------- Cover ---------- */
+  /* ---------- Cover: the name takes its colour from the photos ---------- */
+  // Picks the photo's most vivid colour, then makes it light (on dark photos) or dark (on light photos)
+  // so the name always stays readable.
+  function inkFromImage(img) {
+    try {
+      const S = 48;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = S;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, S, S);
+      const d = ctx.getImageData(0, 0, S, S).data;
+      const wt = new Array(12).fill(0), hx = new Array(12).fill(0), hy = new Array(12).fill(0), sv = new Array(12).fill(0);
+      let lum = 0, nC = 0, total = 0;
+      for (let py = 0; py < S; py++) {
+        for (let px = 0; px < S; px++) {
+          const i = (py * S + px) * 4;
+          const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
+          const s = dl === 0 ? 0 : dl / (1 - Math.abs(2 * l - 1) || 1);
+          let hh = 0;
+          if (dl) {
+            hh = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4;
+            hh = (hh * 60 + 360) % 360;
+          }
+          if (px > S / 4 && px < (S * 3) / 4 && py > S / 4 && py < (S * 3) / 4) { lum += 0.2126 * r + 0.7152 * g + 0.0722 * b; nC++; }
+          const w = s * (1 - Math.abs(2 * l - 1));
+          if (w > 0.02) {
+            const k = Math.floor(hh / 30) % 12, rad = (hh * Math.PI) / 180;
+            wt[k] += w; hx[k] += w * Math.cos(rad); hy[k] += w * Math.sin(rad); sv[k] += w * s;
+            total += w;
+          }
+        }
+      }
+      let best = 0;
+      for (let k = 1; k < 12; k++) if (wt[k] > wt[best]) best = k;
+      const colourful = total / (S * S) > 0.04 && wt[best] > 0;
+      const hue = colourful ? ((Math.atan2(hy[best], hx[best]) * 180) / Math.PI + 360) % 360 : 0;
+      const sat = colourful ? Math.max(0.45, Math.min(0.9, sv[best] / wt[best])) : 0.06;
+      const light = lum / Math.max(1, nC) < 0.52 ? 0.84 : 0.14;
+      const f = (n) => {
+        const k = (n + hue / 30) % 12, a = sat * Math.min(light, 1 - light);
+        return Math.round(255 * (light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+      };
+      return [f(0), f(8), f(4)];
+    } catch (_) {
+      return null;                 // the browser blocked reading the photo: keep the default colour
+    }
+  }
+
   const cover = (SITE.cover || []).filter(Boolean);
-  if (cover.length) buildCarousel($('#cover'), cover, '');
-  else { hero.classList.add('empty'); $('#cover').remove(); }
+  if (cover.length) {
+    const DEFAULT_INK = [244, 242, 238];
+    const colours = [];
+    let lastP = 0;
+    const setInk = (p) => {
+      lastP = p;
+      const n = cover.length, f = Math.floor(p), t = p - f;
+      const a = colours[((f % n) + n) % n] || DEFAULT_INK;
+      const b = colours[(((f + 1) % n) + n) % n] || DEFAULT_INK;
+      const m = a.map((c, k) => Math.round(c + (b[k] - c) * t));
+      hero.style.setProperty('--ink', `rgb(${m.join(',')})`);
+      const Y = 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2];
+      hero.style.setProperty('--halo', Y > 128 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.4)');
+    };
+    buildCarousel($('#cover'), cover, '', {
+      snap: true,
+      onMove: setInk,
+      onPhoto: (img, i) => {
+        if (colours[i]) return;
+        const c = inkFromImage(img);
+        if (c) { colours[i] = c; setInk(lastP); }
+      },
+    });
+  } else {
+    hero.classList.add('empty');
+    $('#cover').remove();
+  }
 
   /* ---------- Rows ---------- */
   const rowsBox = $('#rows');
@@ -355,7 +457,12 @@
   const navLinks = [...document.querySelectorAll('.topbar a')];
   const navTargets = navLinks.map((a) => $(a.getAttribute('href')));
   navLinks.forEach((a, i) => { if (!navTargets[i] || navTargets[i].hidden) a.hidden = true; });
+  const bar = $('.topbar');
   const markNav = () => {
+    // The header slides in once you have scrolled down past most of the cover
+    // (sooner if the page is short, so it always appears)
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    bar.classList.toggle('show', window.scrollY > Math.max(60, Math.min(window.innerHeight * 0.5, maxScroll * 0.5)));
     const y = window.scrollY + window.innerHeight * 0.4;
     let k = 0;
     navTargets.forEach((t, i) => { if (t && !t.hidden && t.offsetTop <= y) k = i; });

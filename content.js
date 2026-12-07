@@ -3,8 +3,8 @@
 // You can also edit it by hand. Photo names are files inside the "images" folder.
 window.SITE = {
   "cover": [
-    "h1.jpg",
-    "h2.jpg"
+    "cover-1.jpg",
+    "cover-2.jpg"
   ],
   "rows": [],
   "collections": [],

@@ -253,7 +253,7 @@
   function renderAll() {
     const y = window.scrollY;
     $('#app').replaceChildren(
-      section('Cover', 'The big photos at the very top. Drag photos to reorder them, or use the arrows that appear on each photo.', strip(site.cover)),
+      section('Cover', 'The full-screen photos at the very top. They are cropped to fill the screen, so wide (landscape) photos look best. Drag to reorder, or use the arrows on each photo.', strip(site.cover)),
       rowsSection(),
       collectionsSection(),
       contactSection());

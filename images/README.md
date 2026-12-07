@@ -24,6 +24,11 @@ Open `https://artemiipisarev.github.io/admin.html` (or `artemiipisarev.com/admin
 Everything is described in `content.js` in the main folder of the repo. Photo names are files in this `images` folder.
 You can upload photos here with **Add file > Upload files** and then add their names to `content.js`.
 
+## The cover (top of the site)
+
+Cover photos fill the whole screen, cropped to fit, so wide (landscape) photos at least 2000 px across look best.
+The name on the cover takes its colour from the photo that is showing.
+
 ## Shapes and sizes
 
 The site does not crop your photos. Each is shown in its own shape, so crop them the way you like first.
