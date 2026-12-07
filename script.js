@@ -7,7 +7,7 @@
      Put a file called images/a1.jpg (or .png / .webp) in the repo and it
      replaces the gradient on the first slide of row one. No HTML edits needed. */
   const exts = ['jpg', 'png', 'webp'];
-  slides.forEach((slide) => {
+  document.querySelectorAll('[data-img]').forEach((slide) => {
     const base = slide.dataset.img;
     if (!base) return;
     let n = 0;
@@ -35,6 +35,68 @@
     });
   }, { threshold: 0.12 });
   slides.forEach((s) => io.observe(s));
+
+  /* ---------- Cover: name intro (letters fade in, then it disappears) ---------- */
+  const hero = document.querySelector('.hero');
+  const intro = hero.querySelector('.intro');
+  const name = intro.textContent.trim();
+  intro.textContent = '';
+  [...name].forEach((c, n) => {
+    const s = document.createElement('span');
+    s.className = 'ch';
+    s.style.setProperty('--n', n);
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = c === ' ' ? ' ' : c;
+    intro.appendChild(s);
+  });
+
+  /* ---------- Cover: slideshow ---------- */
+  const hs = [...hero.querySelectorAll('.hslide')];
+  const dotsBox = hero.querySelector('.dots');
+  const DUR = 5500;
+  const auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  hero.style.setProperty('--dur', `${DUR}ms`);
+
+  const dots = hs.map((_, k) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `Slide ${k + 1}`);
+    b.appendChild(document.createElement('i'));
+    b.addEventListener('click', () => go(k));
+    dotsBox.appendChild(b);
+    return b;
+  });
+
+  let cur = 0;
+  let timer = null;
+  const restart = () => {
+    clearInterval(timer);
+    if (auto && !document.hidden) timer = setInterval(() => go(cur + 1), DUR);
+  };
+  const go = (i) => {
+    cur = (i + hs.length) % hs.length;
+    hs.forEach((s, k) => s.classList.toggle('active', k === cur));
+    dots.forEach((d, k) => {
+      d.classList.remove('on');
+      if (k === cur) { void d.offsetWidth; d.classList.add('on'); }
+    });
+    restart();
+  };
+
+  hero.querySelector('.prev').addEventListener('click', () => go(cur - 1));
+  hero.querySelector('.next').addEventListener('click', () => go(cur + 1));
+  document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : go(cur)));
+
+  // Swipe / drag on the cover
+  let sx = null;
+  hero.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) sx = e.clientX; });
+  window.addEventListener('pointerup', (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx;
+    sx = null;
+    if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+  });
+
+  go(0);
 
   /* ---------- Lightbox ---------- */
   const lb = document.querySelector('.lb');

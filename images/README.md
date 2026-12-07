@@ -5,6 +5,7 @@ No code changes needed. Use these exact names (.jpg, .png or .webp):
 
 | Row | Shape | Files |
 |---|---|---|
+| Cover | Full-screen slideshow (landscape works best) | h1 to h5 |
 | 1 | Portrait | a1 to a6 |
 | 2 | Wide | b1 to b4 |
 | 3 | Square | c1 to c8 |
