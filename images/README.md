@@ -1,23 +1,24 @@
 # Editing your site
 
-## The easy way: the editor page
+## The easy way: the photo builder
 
-Open `https://artemiipisarev.github.io/admin.html` (or `artemiipisarev.com/admin.html` once your domain is connected).
+Open `https://artemiipisarev.github.io/admin.html`, or click the small **Edit** link at the very bottom of the site (once signed in, an "Edit site" button also floats on the site).
+It asks for your password, so only you can use it.
 
 - **Add photos:** click "+ Add photos" on the cover, a row or a collection, or drag photos from your computer onto it.
-  They are shrunk automatically (1800 px on the long side) so the site stays fast. GIFs are kept as they are.
-- **Reorder:** drag a photo onto another one to take its place, or use the arrows that appear on each photo.
-  You can also drag a photo into a different row or collection.
+  They are shrunk automatically (1800 px on the long side). GIFs are kept as they are.
+- **Reorder:** drag a photo onto another one, or use the arrows on each photo. You can drag a photo into a different row or collection.
 - **Remove:** click the x on a photo. It disappears from the site but stays in the repo.
-- **Rows:** add, remove and reorder rows, and pick each row's height.
-- **Collections:** name them after trips or people. The first photo is the cover.
-- **Contact:** set your email and links.
-- Click **Publish changes**. The site updates in about a minute.
+- **Rows / Collections / Contact:** add, name, reorder and size them.
+- **Preview:** opens your real site with your changes before anyone else sees them.
+- **Publish changes:** the site updates in about a minute.
 
-### One-time setup (so Publish works)
+### One-time setup
 
-1. Open the editor and follow the steps in the "Connect to GitHub" box (you make a private token on GitHub, about 2 minutes).
-2. The token is saved only in your browser. Do not share it.
+The first time, the page asks you to make a GitHub token (about 2 minutes, steps are on screen) and choose a password.
+The token is locked inside `vault.json` with your password. After that you only need the password.
+Choose a long password (a few random words). Anyone who guessed it could edit your site.
+Forgot it? Use "Forgot password or key expired" on the sign-in page and make a new token.
 
 ## The manual way
 

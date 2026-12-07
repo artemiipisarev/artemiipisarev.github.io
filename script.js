@@ -1,9 +1,28 @@
 (() => {
-  const SITE = window.SITE || {};
+  let SITE = window.SITE || {};
   const $ = (s, r = document) => r.querySelector(s);
+
+  /* Owner preview: the photo builder opens the site with your unpublished changes */
+  let previewUrls = {};
+  if (/[?&]preview=1/.test(location.search)) {
+    try {
+      const p = JSON.parse(localStorage.getItem('sitePreview') || 'null');
+      if (p && p.site) { SITE = p.site; previewUrls = p.urls || {}; }
+      const tag = document.createElement('div');
+      tag.className = 'owner-pill';
+      tag.textContent = 'Preview - not published';
+      tag.style.pointerEvents = 'none';
+      document.body.append(tag);
+    } catch (_) {}
+  }
+  /* Signed-in owner gets a small Edit button */
+  try {
+    if (localStorage.getItem('siteOwner') && !/preview=1/.test(location.search)) $('#ownerPill').hidden = false;
+  } catch (_) {}
 
   /* Photo names in content.js are files inside the "images" folder */
   const src = (f) =>
+    previewUrls[f] ? previewUrls[f] :
     /^(https?:)?\/\//.test(f) ? f : 'images/' + String(f).split('/').map(encodeURIComponent).join('/');
   const hue = (i) => (i * 47 + 28) % 360;
 
@@ -271,13 +290,6 @@
       e.preventDefault();
       if (opts.snap) tweenTo((Math.round(x / slideW) + dir) * slideW);
       else { v += dir * 1.4; glide(); }
-    });
-
-    // Tap a photo to open it full screen (ignored right after a drag)
-    car.addEventListener('click', (e) => {
-      if (moved) { moved = false; return; }
-      const s = e.target.closest('.slide');
-      if (s) openLb(files, +s.dataset.i, title);
     });
 
     window.addEventListener('resize', layout);

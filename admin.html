@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0a0a0a">
-  <title>Editor</title>
+  <title>Photo builder</title>
   <link rel="stylesheet" href="admin.css">
 </head>
-<body>
+<body class="locked">
   <header class="top">
     <a class="back" href="index.html">&larr; View site</a>
-    <h1>Editor</h1>
+    <h1>Photo builder</h1>
     <span class="state" id="state"></span>
+    <button type="button" class="small ghost only-in" id="preview">Preview</button>
+    <button type="button" class="small ghost only-in" id="signout">Sign out</button>
   </header>
 
   <main>
-    <section id="connect" class="card connect"></section>
+    <div id="gate"></div>
     <div id="app"></div>
   </main>
 

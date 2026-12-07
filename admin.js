@@ -5,7 +5,7 @@
   const CFG = { owner: 'artemiipisarev', repo: 'artemiipisarev.github.io', branch: 'main' };
   const MAX_SIDE = 1800;                       // uploaded photos are shrunk to this many pixels on the long side
   const SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']];
-  const TOKEN_KEY = 'siteEditorToken';
+  const TOKEN_KEY = 'siteEditorSession';
 
   const $ = (s, r = document) => r.querySelector(s);
   const h = (tag, attrs = {}, ...kids) => {
@@ -46,7 +46,7 @@
   const pending = new Map();                   // photo path -> { blob, url, uploaded }
   let dirty = false;
   let busy = false;
-  let token = store.get(TOKEN_KEY) || '';
+  let token = '';
 
   const thumbSrc = (p) => {
     const pend = pending.get(p);
@@ -290,7 +290,7 @@
 
   const HEADER =
     '// This file controls everything on your site: which photos show, in what order, the collections and your contact details.\n' +
-    '// The easiest way to change it is the editor page: open admin.html on your site (see images/README.md).\n' +
+    '// The easiest way to change it is the photo builder: open admin.html on your site (see images/README.md).\n' +
     '// You can also edit it by hand. Photo names are files inside the "images" folder.\n';
   function contentText() {
     const out = {
@@ -302,36 +302,38 @@
     return HEADER + 'window.SITE = ' + JSON.stringify(out, null, 2) + ';\n';
   }
 
+  /* Saves files to the repo in ONE commit. items: [{ path, blob? , text? }] */
+  async function commitFiles(items, message, onStep) {
+    const ref = await gh(`/git/ref/heads/${CFG.branch}`);
+    const headSha = ref.object.sha;
+    const head = await gh(`/git/commits/${headSha}`);
+    const entries = [];
+    let n = 0;
+    for (const it of items) {
+      if (onStep) onStep(++n, items.length);
+      const body = it.blob
+        ? { content: await toB64(it.blob), encoding: 'base64' }
+        : { content: it.text, encoding: 'utf-8' };
+      const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify(body) });
+      entries.push({ path: it.path, mode: '100644', type: 'blob', sha: b.sha });
+    }
+    const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
+    const commit = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [headSha] }) });
+    await gh(`/git/refs/heads/${CFG.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+  }
+
+  const usedPhotos = () => new Set([...site.cover, ...site.rows.flatMap((r) => r.photos), ...site.collections.flatMap((c) => c.photos)]);
+
   async function publish() {
-    if (!token) { setStatus('Connect to GitHub first (see the box at the top).', 'warn'); return; }
     busy = true; updateBar();
     try {
-      const used = new Set([...site.cover, ...site.rows.flatMap((r) => r.photos), ...site.collections.flatMap((c) => c.photos)]);
+      const used = usedPhotos();
       const uploads = [...pending].filter(([p, v]) => used.has(p) && !v.uploaded);
-
-      setStatus('Publishing... reading your site');
-      const ref = await gh(`/git/ref/heads/${CFG.branch}`);
-      const headSha = ref.object.sha;
-      const head = await gh(`/git/commits/${headSha}`);
-
-      const entries = [];
-      let n = 0;
-      for (const [p, v] of uploads) {
-        setStatus(`Publishing... uploading photo ${++n} of ${uploads.length}`);
-        const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: await toB64(v.blob), encoding: 'base64' }) });
-        entries.push({ path: 'images/' + p, mode: '100644', type: 'blob', sha: b.sha });
-      }
-      setStatus('Publishing... saving your order');
-      const cb = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: contentText(), encoding: 'utf-8' }) });
-      entries.push({ path: 'content.js', mode: '100644', type: 'blob', sha: cb.sha });
-
-      const tree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
-      const commit = await gh('/git/commits', {
-        method: 'POST',
-        body: JSON.stringify({ message: 'Update photos and order from the editor', tree: tree.sha, parents: [headSha] }),
-      });
-      await gh(`/git/refs/heads/${CFG.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
-
+      setStatus('Publishing...', 'busy');
+      const items = uploads.map(([p, v]) => ({ path: 'images/' + p, blob: v.blob }));
+      items.push({ path: 'content.js', text: contentText() });
+      await commitFiles(items, 'Update photos and order from the photo builder',
+        (i, n) => setStatus(`Publishing... saving ${i} of ${n}`, 'busy'));
       uploads.forEach(([, v]) => { v.uploaded = true; });
       dirty = false;
       busy = false;
@@ -340,13 +342,46 @@
     } catch (e) {
       busy = false;
       updateBar();
-      if (e.status === 401) setStatus('GitHub rejected the token. It may have expired. Reconnect with a new one.', 'bad');
-      else if (e.status === 403 || e.status === 404) setStatus('The token cannot write to your site. When you create it, set "Contents" to "Read and write" for this repository.', 'bad');
+      if (e.status === 401) { setStatus('GitHub rejected the saved key. It may have expired. Sign out and set it up again.', 'bad'); }
+      else if (e.status === 403 || e.status === 404) setStatus('The key cannot write to your site. It needs "Contents: Read and write" for this repository.', 'bad');
       else setStatus('Could not publish: ' + e.message + ' (nothing was changed).', 'bad');
     }
   }
 
-  /* ---------- Connect panel ---------- */
+  /* ---------- Preview (opens the real site with your unpublished changes) ---------- */
+  function preview() {
+    const urls = {};
+    for (const p of usedPhotos()) { const v = pending.get(p); if (v) urls[p] = v.url; }
+    try {
+      localStorage.setItem('sitePreview', JSON.stringify({ site: JSON.parse(contentText().replace(/^(\/\/.*\n)+window\.SITE = /, '').replace(/;\s*$/, '')), urls }));
+    } catch (_) { setStatus('Could not start the preview in this browser.', 'warn'); return; }
+    window.open('index.html?preview=1', '_blank');
+  }
+
+  /* ---------- Password: the GitHub key is locked inside vault.json ----------
+     vault.json is public but encrypted (PBKDF2 + AES-GCM). Without the password it is unreadable. */
+  const ITER = 600000;
+  const b64 = {
+    enc: (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))),
+    dec: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+  };
+  async function deriveKey(password, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function lock(password, secret) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(password, salt, ITER);
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(secret));
+    return JSON.stringify({ v: 1, iter: ITER, salt: b64.enc(salt), iv: b64.enc(iv), data: b64.enc(data) }, null, 2) + '\n';
+  }
+  async function unlock(password, vault) {
+    const key = await deriveKey(password, b64.dec(vault.salt), vault.iter);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.dec(vault.iv) }, key, b64.dec(vault.data));
+    return new TextDecoder().decode(plain);
+  }
+
   const parseContent = (txt) => {
     const m = txt.match(/window\.SITE\s*=\s*([\s\S]*?);\s*$/);
     if (!m) throw new Error('parse');
@@ -362,57 +397,126 @@
       site = normalize(parseContent(await r.text()));
       dirty = false;
       renderAll(); updateBar();
-      setStatus('Loaded the latest version from GitHub.', 'good');
     } catch (_) { /* keep the copy this page was loaded with */ }
   }
-  async function connect(value) {
-    token = value.trim();
-    if (!token) return;
-    setStatus('Checking the token...', 'busy');
+
+  /* ---------- Sign-in screen ---------- */
+  const gate = $('#gate');
+  async function readVault() {
     try {
-      await gh('');
-      store.set(TOKEN_KEY, token);
-      renderConnect();
-      setStatus('');
-      await loadLatest();
-    } catch (e) {
-      token = '';
-      setStatus(e.status === 401 || e.status === 404
-        ? 'That token did not work. Check that it is for the repository ' + CFG.repo + '.'
-        : 'Could not reach GitHub: ' + e.message, 'bad');
-    }
+      const r = await fetch('vault.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      const v = await r.json();
+      return v && v.data ? v : null;
+    } catch (_) { return null; }
   }
-  function renderConnect() {
-    const box = $('#connect');
-    if (token) {
-      box.replaceChildren(
-        h('h2', {}, 'Connected to GitHub ', h('span', { class: 'ok' }, '✓')),
-        h('p', {}, 'Publishing saves your photos and order straight to your site.'),
-        h('div', { class: 'row' },
-          h('button', { type: 'button', class: 'small', onclick: loadLatest }, 'Reload from GitHub'),
-          h('button', { type: 'button', class: 'small ghost', onclick: () => { token = ''; store.del(TOKEN_KEY); renderConnect(); } }, 'Disconnect')));
-      return;
-    }
-    const input = h('input', { type: 'password', placeholder: 'Paste your token here', autocomplete: 'off', 'aria-label': 'GitHub token' });
-    box.replaceChildren(
-      h('h2', {}, 'Connect to GitHub (one time)'),
-      h('p', {}, 'To publish from this page, GitHub needs to know it is really you. You create a private key (a token) once. It is saved only in this browser.'),
+  function enter(t) {
+    token = t;
+    try { sessionStorage.setItem(TOKEN_KEY, t); localStorage.setItem('siteOwner', '1'); } catch (_) {}
+    document.body.classList.remove('locked');
+    gate.replaceChildren();
+    renderAll(); updateBar();
+    loadLatest();
+  }
+  function signOut() {
+    token = '';
+    try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem('siteOwner'); } catch (_) {}
+    location.href = 'admin.html';
+  }
+
+  function showLogin(vault) {
+    const pw = h('input', { type: 'password', placeholder: 'Password', autocomplete: 'current-password', 'aria-label': 'Password' });
+    const msg = h('p', { class: 'gate-msg', role: 'status' });
+    const go = h('button', { type: 'button' }, 'Sign in');
+    const submit = async () => {
+      if (!pw.value) return;
+      go.disabled = true; msg.className = 'gate-msg'; msg.textContent = 'Checking...';
+      let t;
+      try { t = await unlock(pw.value, vault); }
+      catch (_) { msg.className = 'gate-msg bad'; msg.textContent = 'Wrong password.'; go.disabled = false; pw.select(); return; }
+      try { token = t; await gh(''); }
+      catch (e) {
+        token = '';
+        msg.className = 'gate-msg bad';
+        msg.textContent = e.status === 401 || e.status === 403 || e.status === 404
+          ? 'The saved GitHub key has expired. Use "Forgot password or key expired" below to set up again.'
+          : 'Could not reach GitHub: ' + e.message;
+        go.disabled = false; return;
+      }
+      enter(t);
+    };
+    go.addEventListener('click', submit);
+    pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+    gate.replaceChildren(h('div', { class: 'card gate-card' },
+      h('h2', {}, 'Photo builder'),
+      h('p', {}, 'Only you can edit this site. Enter your password.'),
+      pw, go, msg,
+      h('button', { type: 'button', class: 'linklike', onclick: () => showSetup(true) }, 'Forgot password or key expired')));
+    pw.focus();
+  }
+
+  function showSetup(reset) {
+    const tok = h('input', { type: 'password', placeholder: 'Paste your GitHub token', autocomplete: 'off', 'aria-label': 'GitHub token' });
+    const p1 = h('input', { type: 'password', placeholder: 'Choose a password (10+ characters)', autocomplete: 'new-password', 'aria-label': 'New password' });
+    const p2 = h('input', { type: 'password', placeholder: 'Repeat the password', autocomplete: 'new-password', 'aria-label': 'Repeat password' });
+    const msg = h('p', { class: 'gate-msg', role: 'status' });
+    const go = h('button', { type: 'button' }, reset ? 'Save new password' : 'Create password');
+    const fail = (t) => { msg.className = 'gate-msg bad'; msg.textContent = t; go.disabled = false; };
+    const submit = async () => {
+      const t = tok.value.trim();
+      if (!t) return fail('Paste your GitHub token first.');
+      if (p1.value.length < 10) return fail('Use a password of at least 10 characters. A few random words is best.');
+      if (p1.value !== p2.value) return fail('The two passwords do not match.');
+      go.disabled = true; msg.className = 'gate-msg'; msg.textContent = 'Checking the token...';
+      token = t;
+      try { await gh(''); }
+      catch (e) {
+        token = '';
+        return fail(e.status === 401 || e.status === 404 ? 'GitHub did not accept that token for ' + CFG.repo + '.' : 'Could not reach GitHub: ' + e.message);
+      }
+      try {
+        msg.textContent = 'Locking it with your password...';
+        const text = await lock(p1.value, t);
+        await commitFiles([{ path: 'vault.json', text }], 'Set the photo builder password');
+      } catch (e) {
+        token = '';
+        return fail(e.status === 403 ? 'The token cannot write to this repository. Set "Contents" to "Read and write".' : 'Could not save: ' + e.message);
+      }
+      enter(t);
+    };
+    go.addEventListener('click', submit);
+    [tok, p1, p2].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); }));
+    gate.replaceChildren(h('div', { class: 'card gate-card' },
+      h('h2', {}, reset ? 'Set a new password' : 'Create your password (one time)'),
+      h('p', {}, 'The builder saves to GitHub using a private key (a token). You give it to the site once, and it is locked behind a password only you know. After this, you only need the password.'),
       h('ol', {},
         h('li', {}, 'Open ', h('a', { class: 'link', href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'GitHub: new fine-grained token'), '.'),
-        h('li', {}, 'Name it ', h('b', {}, 'Site editor'), ' and pick an expiry (up to 1 year).'),
+        h('li', {}, 'Name it ', h('b', {}, 'Photo builder'), ', expiry up to 1 year.'),
         h('li', {}, 'Repository access: ', h('b', {}, 'Only select repositories'), ' then ', h('b', {}, CFG.repo), '.'),
         h('li', {}, 'Permissions > Repository permissions > ', h('b', {}, 'Contents: Read and write'), '.'),
-        h('li', {}, 'Click Generate token, copy it, and paste it below.')),
-      h('div', { class: 'row' }, input, h('button', { type: 'button', onclick: () => connect(input.value) }, 'Connect')),
-      h('p', { class: 'hint' }, 'Never share the token. If it leaks, delete it on GitHub and make a new one.'));
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(input.value); });
+        h('li', {}, 'Generate the token, copy it, paste it below.')),
+      tok, p1, p2, go, msg,
+      h('p', { class: 'hint' }, 'Pick a long password nobody could guess. Anyone who guesses it could edit your site.'),
+      reset ? h('button', { type: 'button', class: 'linklike', onclick: init }, 'Back to sign in') : ''));
+    tok.focus();
+  }
+
+  async function init() {
+    gate.replaceChildren(h('p', { class: 'gate-msg' }, 'Loading...'));
+    if (!(window.crypto && crypto.subtle)) {
+      gate.replaceChildren(h('div', { class: 'card gate-card' }, h('p', { class: 'gate-msg bad' }, 'This page needs a secure connection (https). Open it from your https:// address.')));
+      return;
+    }
+    const saved = (() => { try { return sessionStorage.getItem(TOKEN_KEY); } catch (_) { return null; } })();
+    if (saved) { token = saved; try { await gh(''); return enter(saved); } catch (_) { token = ''; } }
+    const vault = await readVault();
+    if (vault) showLogin(vault); else showSetup(false);
   }
 
   /* ---------- Go ---------- */
   $('#publish').addEventListener('click', publish);
+  $('#preview').addEventListener('click', preview);
+  $('#signout').addEventListener('click', signOut);
   window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-  renderConnect();
-  renderAll();
-  updateBar();
-  if (token) loadLatest();
+  init();
 })();
