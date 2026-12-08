@@ -9,7 +9,7 @@ It asks for your password, so only you can use it.
   They are shrunk automatically (1800 px on the long side). GIFs are kept as they are.
 - **Reorder:** drag a photo onto another one, or use the arrows on each photo. You can drag a photo into a different row or collection.
 - **Remove:** click the x on a photo. It disappears from the site but stays in the repo.
-- **Rows / Collections / Contact:** add, name, reorder and size them.
+- **Rows / Collections / Contact:** add, name, reorder and size them (rows can be small up to full screen height).
 - **Preview:** opens your real site with your changes before anyone else sees them.
 - **Publish changes:** the site updates in about a minute.
 
@@ -27,7 +27,10 @@ You can upload photos here with **Add file > Upload files** and then add their n
 
 ## The cover (top of the site)
 
-Cover photos fill the whole screen, cropped to fit, so wide (landscape) photos at least 2000 px across look best.
+In the photo builder's Cover section you choose:
+- **Shape:** "Fill the height, keep each photo's own width" (default; portrait photos stay portrait and sit side by side) or "Fill the whole screen" (crops to fill, best for wide photos).
+- **Size:** full screen height, or 90 / 80 / 70 / 60% of it.
+
 The name on the cover takes its colour from the photo that is showing.
 
 ## Shapes and sizes

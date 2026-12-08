@@ -123,7 +123,7 @@
     const track = $('.track', car);
     const N = files.length;
     const loop = N > 1;
-    let setW = 0, slideW = 0, x = 0, v = 0, raf = 0, last = 0, wheelT = 0;
+    let setW = 0, slideW = 0, offs = [], wids = [], x = 0, v = 0, raf = 0, last = 0, wheelT = 0;
 
     const applyAR = (img) => {
       if (img.naturalWidth && img.naturalHeight) {
@@ -160,14 +160,30 @@
 
     const render = () => {
       track.style.transform = `translate3d(${-x}px,0,0)`;
-      if (opts.onMove && slideW) opts.onMove(x / slideW);
+      if (opts.onMove && slideW) opts.onMove(progress());
+    };
+    // Which photo is at the left edge, as a fraction (photos can have different widths)
+    const progress = () => {
+      if (!offs.length || !setW) return 0;
+      const xm = ((x % setW) + setW) % setW;
+      let i = offs.length - 1;
+      while (i > 0 && offs[i] > xm) i--;
+      return i + (xm - offs[i]) / (wids[i] || 1);
+    };
+    // Left edges of the photos around a position, used to settle neatly on a photo
+    const edges = (xv) => {
+      const k = Math.floor(xv / (setW || 1)), out = [];
+      for (let d = -1; d <= 2; d++) offs.forEach((o) => out.push(o + (k + d) * setW));
+      return out;
     };
     const wrap = () => { if (loop && setW > 0) x = ((x % setW) + setW) % setW; };
 
     function layout() {
-      if (opts.snap) car.style.setProperty('--cw', car.clientWidth + 'px');   // full-screen slides
-      slideW = originals[0].getBoundingClientRect().width;
-      setW = originals.reduce((s, el) => s + el.getBoundingClientRect().width, 0);
+      if (opts.snap) car.style.setProperty('--cw', car.clientWidth + 'px');   // widest a cover photo may be
+      wids = originals.map((el) => el.getBoundingClientRect().width);
+      offs = wids.map((_, i) => wids.slice(0, i).reduce((a, b) => a + b, 0));
+      slideW = wids[0];
+      setW = wids.reduce((a, b) => a + b, 0);
       if (!loop || !setW) { render(); return; }
       // Enough copies that the screen is always full, however few photos there are
       const need = 1 + Math.ceil(car.clientWidth / setW);
@@ -217,7 +233,13 @@
       };
       raf = requestAnimationFrame(stepT);
     };
-    const snapNow = (bias = 0) => tweenTo(Math.round((x + bias) / slideW) * slideW);
+    const nearest = (xv) => edges(xv).reduce((best, e) => (Math.abs(e - xv) < Math.abs(best - xv) ? e : best), Infinity);
+    const snapNow = (bias = 0) => tweenTo(nearest(x + bias));
+    const stepTo = (dir) => {
+      const e = edges(x).sort((a, b) => a - b);
+      const t = dir > 0 ? e.find((v) => v > x + 2) : [...e].reverse().find((v) => v < x - 2);
+      tweenTo(t === undefined ? x + dir * slideW : t);
+    };
 
     // Drag (mouse, finger or pen); vertical swipes still scroll the page
     let id = null, sx = 0, sy = 0, lx = 0, intent = null, moved = false, samples = [];
@@ -288,7 +310,7 @@
       const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!dir) return;
       e.preventDefault();
-      if (opts.snap) tweenTo((Math.round(x / slideW) + dir) * slideW);
+      if (opts.snap) stepTo(dir);
       else { v += dir * 1.4; glide(); }
     });
 
@@ -347,6 +369,11 @@
 
   const cover = (SITE.cover || []).filter(Boolean);
   if (cover.length) {
+    // Cover shape: by default photos fill the screen's height and keep their own width.
+    const fill = SITE.coverFit === 'fill';
+    const hp = [100, 90, 80, 70, 60].includes(+SITE.coverHeight) ? +SITE.coverHeight : 100;
+    hero.classList.toggle('fit-height', !fill);
+    hero.style.setProperty('--hh', hp);
     const DEFAULT_INK = [244, 242, 238];
     const colours = [];
     let lastP = 0;

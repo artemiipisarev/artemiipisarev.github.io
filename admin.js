@@ -4,7 +4,7 @@
   /* Where your site lives on GitHub */
   const CFG = { owner: 'artemiipisarev', repo: 'artemiipisarev.github.io', branch: 'main' };
   const MAX_SIDE = 1800;                       // uploaded photos are shrunk to this many pixels on the long side
-  const SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']];
+  const SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large'], ['f', 'Full screen height']];
   const TOKEN_KEY = 'siteEditorSession';
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -30,6 +30,8 @@
     s = s || {};
     return {
       cover: (s.cover || []).filter(Boolean),
+      coverFit: s.coverFit === 'fill' ? 'fill' : 'height',
+      coverHeight: [100, 90, 80, 70, 60].includes(+s.coverHeight) ? +s.coverHeight : 100,
       rows: (s.rows || []).map((r) => ({
         title: r.title || '',
         size: SIZES.some((x) => x[0] === r.size) ? r.size : 'l',
@@ -250,10 +252,21 @@
         h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { C.links.push({ label: '', url: '' }); changed(); } }, '+ Add link'))));
   }
 
+  function coverControls() {
+    const fit = h('select', { onchange: (e) => { site.coverFit = e.target.value; touch(); } },
+      h('option', { value: 'height', selected: site.coverFit === 'height' }, 'Fill the height, keep each photo\'s own width'),
+      h('option', { value: 'fill', selected: site.coverFit === 'fill' }, 'Fill the whole screen (crops the photo)'));
+    const hs = h('select', { onchange: (e) => { site.coverHeight = +e.target.value; touch(); } },
+      [100, 90, 80, 70, 60].map((n) => h('option', { value: n, selected: site.coverHeight === n }, n === 100 ? 'Full screen height' : n + '% of the screen height')));
+    return h('div', { class: 'card-head' },
+      h('label', { class: 'inline' }, 'Shape ', fit),
+      h('label', { class: 'inline' }, 'Size ', hs));
+  }
+
   function renderAll() {
     const y = window.scrollY;
     $('#app').replaceChildren(
-      section('Cover', 'The full-screen photos at the very top. They are cropped to fill the screen, so wide (landscape) photos look best. Drag to reorder, or use the arrows on each photo.', strip(site.cover)),
+      section('Cover', 'The big photos at the very top. Drag to reorder, or use the arrows on each photo.', coverControls(), strip(site.cover)),
       rowsSection(),
       collectionsSection(),
       contactSection());
@@ -295,6 +308,8 @@
   function contentText() {
     const out = {
       cover: site.cover,
+      coverFit: site.coverFit,
+      coverHeight: site.coverHeight,
       rows: site.rows.map((r) => ({ title: r.title || undefined, size: r.size, photos: r.photos })),
       collections: site.collections.map((c) => ({ title: c.title, photos: c.photos })),
       contact: { email: site.contact.email, links: site.contact.links.filter((l) => l.url) },
