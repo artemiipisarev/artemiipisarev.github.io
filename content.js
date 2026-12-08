@@ -12,8 +12,7 @@ window.SITE = {
     "img-3651-rjcm.jpg",
     "sam-0857-g7jw.jpg",
     "untitled-december-08-2026-at-14-01-31-1a5c.jpg",
-    "sam-0825-qbsl.jpg",
-    "untitled-december-08-2026-at-13-44-06-vgvn.gif"
+    "sam-0825-qbsl.jpg"
   ],
   "coverFit": "height",
   "coverHeight": 100,
