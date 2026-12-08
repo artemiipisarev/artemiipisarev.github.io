@@ -15,10 +15,6 @@
       document.body.append(tag);
     } catch (_) {}
   }
-  /* Signed-in owner gets a small Edit button */
-  try {
-    if (localStorage.getItem('siteOwner') && !/preview=1/.test(location.search)) { $('#ownerPill').hidden = false; document.body.classList.add('owner'); }
-  } catch (_) {}
 
   /* Videos (mp4) play silently on a loop, only while they are on screen */
   const isVideo = (f) => /\.(mp4|m4v|webm)$/i.test(String(f));

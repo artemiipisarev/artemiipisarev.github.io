@@ -369,7 +369,6 @@ footer .edit {
   opacity: .3;
 }
 footer .edit:hover { opacity: .8; }
-body.owner footer .edit { display: none; }
 
 .owner-pill {
   position: fixed; right: 16px; bottom: 16px; z-index: 40;
@@ -378,5 +377,3 @@ body.owner footer .edit { display: none; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   font-size: .68rem; letter-spacing: .24em; text-transform: uppercase;
 }
-.owner-pill:hover { background: #fff; color: #000; }
-.owner-pill[hidden] { display: none; }
