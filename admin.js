@@ -115,7 +115,7 @@
     const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.85));
     return { name: base + '.jpg', blob, big: false };
   }
-  async function addFiles(list, files) {
+  async function addFiles(list, files, front) {
     files = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
     if (!files.length) return;
     busy = true; updateBar();
@@ -125,7 +125,7 @@
       try {
         const r = await prepare(f);
         pending.set(r.name, { blob: r.blob, url: URL.createObjectURL(r.blob), uploaded: false });
-        list.push(r.name);
+        if (front) list.unshift(r.name); else list.push(r.name);   // new photos go in front; the first one added ends up furthest along
         if (r.big) bigGif = true;
       } catch (_) { failed++; }
     }
@@ -137,7 +137,7 @@
   }
 
   /* ---------- Photo strip (drag to reorder, or use the arrow buttons) ---------- */
-  function strip(list) {
+  function strip(list, front = true) {
     const wrap = h('div', { class: 'strip' });
     list.forEach((p, i) => {
       const img = h('img', { src: thumbSrc(p), alt: '', draggable: 'false' });
@@ -172,7 +172,7 @@
     });
 
     const input = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
-    input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; addFiles(list, f); });
+    input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; addFiles(list, f, front); });
     wrap.append(h('label', { class: 'add' }, input, h('span', {}, '+ Add photos')));
 
     // Dropping on empty space moves a photo to the end; dropping files from your computer uploads them
@@ -188,7 +188,7 @@
       if (drag) { e.preventDefault(); moveTo(drag.list, drag.i, list, list.length); return; }
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
         e.preventDefault();
-        addFiles(list, [...e.dataTransfer.files]);
+        addFiles(list, [...e.dataTransfer.files], front);
       }
     });
     return wrap;
@@ -229,7 +229,7 @@
           h('button', { type: 'button', class: 'small ghost', disabled: ci === 0, title: 'Move up', onclick: () => move(site.collections, ci, ci - 1) }, '↑'),
           h('button', { type: 'button', class: 'small ghost', disabled: ci === site.collections.length - 1, title: 'Move down', onclick: () => move(site.collections, ci, ci + 1) }, '↓'),
           h('button', { type: 'button', class: 'small ghost danger', onclick: () => { if (!c.photos.length || confirm('Remove this collection from the site? Your uploaded photos stay in the repo.')) { site.collections.splice(ci, 1); changed(); } } }, 'Remove')),
-        strip(c.photos),
+        strip(c.photos, false),
         h('p', { class: 'hint' }, 'The first photo is the collection cover.')));
     });
     box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.collections.push({ title: '', photos: [] }); changed(); } }, '+ Add collection')));

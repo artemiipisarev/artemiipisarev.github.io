@@ -6,7 +6,7 @@ Open `https://artemiipisarev.github.io/admin.html`, or click the small **Edit** 
 It asks for your password, so only you can use it.
 
 - **Add photos:** click "+ Add photos" on the cover, a row or a collection, or drag photos from your computer onto it.
-  They are shrunk automatically (1800 px on the long side). GIFs are kept as they are.
+  New photos are added at the front of the cover or row (the one you add first ends up furthest along). They are shrunk automatically (1800 px on the long side). GIFs are kept as they are.
 - **Reorder:** drag a photo onto another one, or use the arrows on each photo. You can drag a photo into a different row or collection.
 - **Remove:** click the x on a photo. It disappears from the site but stays in the repo.
 - **Rows / Collections / Contact:** add, name, reorder and size them (rows can be small up to full screen height).
