@@ -493,10 +493,24 @@
   (C.links || []).forEach((l) => {
     if (!l || !l.url) return;
     const a = document.createElement('a');
+    a.className = 'btn';
     a.href = l.url;
-    a.textContent = l.label || l.url;
     a.target = '_blank';
     a.rel = 'noopener';
+    const name = document.createElement('span');
+    name.textContent = l.label || l.url;
+    a.appendChild(name);
+    // Show the @username that is in the link (instagram.com/username)
+    const m = /instagram\.com\/([^/?#]+)/i.exec(l.url);
+    if (m) {
+      const tag = document.createElement('small');
+      tag.textContent = '@' + m[1].replace(/^@/, '');
+      a.appendChild(tag);
+    }
+    const arrow = document.createElement('i');
+    arrow.textContent = '\u2197';
+    arrow.setAttribute('aria-hidden', 'true');
+    a.appendChild(arrow);
     linkBox.appendChild(a);
   });
   if (!C.email && !linkBox.children.length) contact.hidden = true;
