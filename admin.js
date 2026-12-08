@@ -217,7 +217,7 @@
         strip(r.photos)));
     });
     box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.rows.push({ title: '', size: 'l', photos: [] }); changed(); } }, '+ Add row')));
-    return section('Rows', 'Rows of photos under the cover. Every row loops sideways. Photos keep their own shape, so crop them first if you want a certain ratio.', box);
+    return section('Rows', 'Rows of photos under the cover. Rows scroll freely sideways and stop at the ends. Photos keep their own shape, so crop them first if you want a certain ratio.', box);
   }
 
   function collectionsSection() {

@@ -41,20 +41,30 @@
     n.textContent = `${cur + 1} / ${total}`;
     lbTitle.appendChild(n);
   };
-  const goTo = (i, smooth = true) => {
-    const t = Math.max(0, Math.min(total - 1, i));
-    sc.scrollTo({ left: t * sc.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  // Collections loop: a copy of the last photo sits before the first, and a copy of the first after the last
+  const off = () => (total > 1 ? 1 : 0);
+  const goTo = (i, smooth = true) => {          // i may be -1 or total: that is the loop copy
+    const t = Math.max(-off(), Math.min(total - 1 + off(), i));
+    sc.scrollTo({ left: (t + off()) * sc.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
   };
-  const step = (d) => {
-    const t = (cur + d + total) % total;
-    goTo(t, Math.abs(t - cur) <= 1);
+  const step = (d) => goTo(cur + d);
+  let settleT = 0;
+  const settle = () => {                        // after landing on a copy, jump to the real photo (unnoticeable)
+    if (total < 2) return;
+    const p = Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth));
+    const real = p === 0 ? total : p === total + 1 ? 1 : 0;
+    if (!real) return;
+    sc.style.scrollBehavior = 'auto';
+    sc.scrollLeft = real * sc.clientWidth;
+    requestAnimationFrame(() => { sc.style.scrollBehavior = ''; });
   };
   function openLb(files, index, title) {
     total = files.length;
     ttl = title || '';
     cur = index;
     sc.replaceChildren();
-    files.forEach((f, i) => {
+    const order = total > 1 ? [files[total - 1], ...files, files[0]] : files;
+    order.forEach((f) => {
       const s = document.createElement('div');
       s.className = 'lb-slide';
       const im = new Image();
@@ -68,7 +78,7 @@
     lb.hidden = false;
     document.body.classList.add('lock');
     sc.style.scrollBehavior = 'auto';
-    sc.scrollLeft = index * sc.clientWidth;
+    sc.scrollLeft = (index + off()) * sc.clientWidth;
     requestAnimationFrame(() => { sc.style.scrollBehavior = ''; });
     label();
     $('.lb-close', lb).focus({ preventScroll: true });
@@ -81,8 +91,10 @@
 
   $('.lb-close', lb).addEventListener('click', closeLb);
   sc.addEventListener('scroll', () => {
-    const i = Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth));
-    if (i !== cur && i >= 0 && i < total) { cur = i; label(); }
+    const i = ((Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth)) - off()) % total + total) % total;
+    if (i !== cur) { cur = i; label(); }
+    clearTimeout(settleT);
+    settleT = setTimeout(settle, 140);
   }, { passive: true });
   window.addEventListener('resize', () => { if (!lb.hidden) goTo(cur, false); });
   document.addEventListener('keydown', (e) => {
@@ -122,7 +134,8 @@
   function buildCarousel(car, files, title, opts = {}) {
     const track = $('.track', car);
     const N = files.length;
-    const loop = N > 1;
+    const loop = !!opts.loop && N > 1;      // only looped carousels wrap around
+    let maxX = 0;                           // furthest a non-looping carousel can go
     let setW = 0, slideW = 0, offs = [], wids = [], x = 0, v = 0, raf = 0, last = 0, wheelT = 0;
 
     const applyAR = (img) => {
@@ -176,15 +189,22 @@
       for (let d = -1; d <= 2; d++) offs.forEach((o) => out.push(o + (k + d) * setW));
       return out;
     };
-    const wrap = () => { if (loop && setW > 0) x = ((x % setW) + setW) % setW; };
+    const wrap = () => {
+      if (loop && setW > 0) x = ((x % setW) + setW) % setW;
+      else if (!loop) {
+        const c = Math.max(0, Math.min(maxX, x));
+        if (c !== x) { x = c; v = 0; }
+      }
+    };
 
     function layout() {
-      if (opts.snap) car.style.setProperty('--cw', car.clientWidth + 'px');   // widest a cover photo may be
+      if (opts.cw) car.style.setProperty('--cw', car.clientWidth + 'px');   // widest a cover photo may be
       wids = originals.map((el) => el.getBoundingClientRect().width);
       offs = wids.map((_, i) => wids.slice(0, i).reduce((a, b) => a + b, 0));
       slideW = wids[0];
       setW = wids.reduce((a, b) => a + b, 0);
-      if (!loop || !setW) { render(); return; }
+      maxX = Math.max(0, setW - car.clientWidth);
+      if (!loop || !setW) { wrap(); render(); return; }
       // Enough copies that the screen is always full, however few photos there are
       const need = 1 + Math.ceil(car.clientWidth / setW);
       let have = track.children.length / N;
@@ -244,7 +264,7 @@
     // Drag (mouse, finger or pen); vertical swipes still scroll the page
     let id = null, sx = 0, sy = 0, lx = 0, intent = null, moved = false, samples = [];
     car.addEventListener('pointerdown', (e) => {
-      if (!loop || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (maxX <= 0 || (e.pointerType === 'mouse' && e.button !== 0)) return;
       stop();
       id = e.pointerId;
       sx = lx = e.clientX;
@@ -293,7 +313,7 @@
 
     // Trackpad / shift+wheel
     car.addEventListener('wheel', (e) => {
-      if (!loop) return;
+      if (maxX <= 0) return;
       const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
       if (!dx) return;
       e.preventDefault();
@@ -306,7 +326,7 @@
 
     // Keyboard
     car.addEventListener('keydown', (e) => {
-      if (!loop) return;
+      if (maxX <= 0) return;
       const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!dir) return;
       e.preventDefault();
@@ -388,7 +408,7 @@
       hero.style.setProperty('--halo', Y > 128 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.4)');
     };
     buildCarousel($('#cover'), cover, '', {
-      snap: true,
+      cw: true,
       onMove: setInk,
       onPhoto: (img, i) => {
         if (colours[i]) return;
@@ -407,7 +427,7 @@
     const files = (r.photos || []).filter(Boolean);
     if (!files.length) return;
     const sec = document.createElement('section');
-    sec.className = `row size-${['s', 'm', 'l', 'xl'].includes(r.size) ? r.size : 'l'}`;
+    sec.className = `row size-${['s', 'm', 'l', 'xl', 'f'].includes(r.size) ? r.size : 'l'}`;
     sec.setAttribute('aria-label', `Photos ${ri + 1}`);
     const car = document.createElement('div');
     car.className = 'carousel';
