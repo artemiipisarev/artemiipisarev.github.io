@@ -99,7 +99,9 @@ a { color: inherit; text-decoration: none; }
   z-index: 3;
   margin: 0;
   white-space: nowrap;
-  color: var(--ink);
+  /* Every pixel of the name is the opposite colour of the photo pixel behind it */
+  color: #fff;
+  mix-blend-mode: difference;
   font-size: clamp(.8rem, 1.5vw, 1.2rem);
   font-weight: 400;
   letter-spacing: .14em;
