@@ -5,13 +5,19 @@ window.SITE = {
   "cover": [
     "cover-2.jpg",
     "1a59ca23-0db6-496f-8c46-57ac2550ae71-561b.jpg",
-    "cover-1.jpg",
-    "img-0993-gds3.jpg",
-    "img-1003-csex.jpg"
+    "cover-1.jpg"
   ],
   "coverFit": "height",
   "coverHeight": 100,
-  "rows": [],
+  "rows": [
+    {
+      "size": "l",
+      "photos": [
+        "img-1003-csex.jpg",
+        "img-0993-gds3.jpg"
+      ]
+    }
+  ],
   "collections": [
     {
       "title": "",
