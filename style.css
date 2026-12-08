@@ -94,7 +94,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Cover: the name, alone on the photo, coloured from the photo ---------- */
 .intro {
   position: absolute;
-  top: 50%; left: 50%;
+  top: var(--mid, 50%); left: 50%;
   transform: translate(-50%, -50%);
   z-index: 3;
   margin: 0;
@@ -108,13 +108,13 @@ a { color: inherit; text-decoration: none; }
   text-transform: uppercase;
   pointer-events: none;
 }
-/* The name fades in at the centre, then glides to the top left and stays there */
+/* The name fades in at the centre, then glides to the top right and stays there */
 .intro { opacity: 0; animation: introLife 4.6s cubic-bezier(.65, 0, .25, 1) .5s forwards; }
 @keyframes introLife {
-  0%   { opacity: 0; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
+  0%   { opacity: 0; top: var(--mid, 50%); left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
   16%  { opacity: 1; }
-  50%  { opacity: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
-  100% { opacity: 1; top: var(--pad); left: var(--pad); transform: translate(0, 0); font-size: .66rem; }
+  50%  { opacity: 1; top: var(--mid, 50%); left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
+  100% { opacity: 1; top: var(--pad); left: calc(100% - var(--pad)); transform: translate(-100%, 0); font-size: .66rem; }
 }
 .hero.empty .intro { animation: none; opacity: 1; }
 
@@ -172,7 +172,7 @@ a { color: inherit; text-decoration: none; }
 }
 .album figcaption small { color: var(--muted); letter-spacing: .1em; font-size: .72rem; }
 
-/* ---------- Top bar ---------- */
+/* ---------- Top bar: no background, text colours flip against whatever is behind it ---------- */
 .topbar {
   position: fixed;
   inset: 0 0 auto 0;
@@ -182,10 +182,9 @@ a { color: inherit; text-decoration: none; }
   justify-content: center;
   align-items: center;
   gap: clamp(22px, 5vw, 48px);
-  background: rgba(10,10,10,.72);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255,255,255,.06);
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
   transform: translateY(-100%);
   visibility: hidden;
   transition: transform .45s var(--ease), visibility 0s .45s;
@@ -194,23 +193,25 @@ a { color: inherit; text-decoration: none; }
 .topbar a {
   position: relative;
   padding: 6px 0;
-  color: var(--muted);
+  color: #fff;
+  opacity: .6;
   font-size: .72rem;
   letter-spacing: .26em;
   text-transform: uppercase;
-  transition: color .2s;
+  pointer-events: auto;
+  transition: opacity .2s;
 }
 .topbar a::after {
   content: "";
   position: absolute;
   left: 0; right: .26em; bottom: 0;
   height: 1px;
-  background: var(--text);
+  background: #fff;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform .3s var(--ease);
 }
-.topbar a:hover, .topbar a.on { color: var(--text); }
+.topbar a:hover, .topbar a.on { opacity: 1; }
 .topbar a.on::after, .topbar a:hover::after { transform: scaleX(1); }
 
 /* ---------- Contact (centred) ---------- */
@@ -376,4 +377,15 @@ footer .edit:hover { opacity: .8; }
   background: rgba(10,10,10,.8); border: 1px solid rgba(255,255,255,.25);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   font-size: .68rem; letter-spacing: .24em; text-transform: uppercase;
+}
+
+/* ---------- Phones: the cover goes downwards and photos are never cropped ---------- */
+@media (max-width: 700px) {
+  .hero { --mid: 50svh; height: auto; min-height: 0; }
+  .hero .carousel { height: auto; touch-action: auto; cursor: default; }
+  .hero .track { flex-direction: column; width: 100%; height: auto; transform: none !important; }
+  .hero .slide, .hero.fit-height .slide {
+    width: 100% !important; max-width: none; height: auto; aspect-ratio: var(--ar);
+  }
+  .hero .slide img, .hero .slide video { object-fit: cover; }   /* box already matches the photo's shape */
 }

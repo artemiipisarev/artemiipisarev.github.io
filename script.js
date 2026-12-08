@@ -155,6 +155,7 @@
     const track = $('.track', car);
     const N = files.length;
     const loop = !!opts.loop && N > 1;      // only looped carousels wrap around
+    const stacked = () => !!opts.stack && window.matchMedia('(max-width: 700px)').matches;   // phones: photos go downwards
     let maxX = 0;                           // furthest a non-looping carousel can go
     let setW = 0, slideW = 0, offs = [], wids = [], x = 0, v = 0, raf = 0, last = 0, wheelT = 0;
 
@@ -285,7 +286,7 @@
     // Drag (mouse, finger or pen); vertical swipes still scroll the page
     let id = null, sx = 0, sy = 0, lx = 0, intent = null, moved = false, samples = [];
     car.addEventListener('pointerdown', (e) => {
-      if (maxX <= 0 || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (stacked() || maxX <= 0 || (e.pointerType === 'mouse' && e.button !== 0)) return;
       stop();
       id = e.pointerId;
       sx = lx = e.clientX;
@@ -334,7 +335,7 @@
 
     // Trackpad / shift+wheel
     car.addEventListener('wheel', (e) => {
-      if (maxX <= 0) return;
+      if (stacked() || maxX <= 0) return;
       const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
       if (!dx) return;
       e.preventDefault();
@@ -347,7 +348,7 @@
 
     // Keyboard
     car.addEventListener('keydown', (e) => {
-      if (maxX <= 0) return;
+      if (stacked() || maxX <= 0) return;
       const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!dir) return;
       e.preventDefault();
@@ -430,6 +431,7 @@
     };
     buildCarousel($('#cover'), cover, '', {
       cw: true,
+      stack: true,
       onMove: setInk,
       onPhoto: (img, i) => {
         if (colours[i]) return;
