@@ -15,7 +15,12 @@ window.SITE = {
   ],
   "coverFit": "height",
   "coverHeight": 100,
-  "rows": [],
+  "rows": [
+    {
+      "size": "l",
+      "photos": []
+    }
+  ],
   "collections": [
     {
       "title": "",
