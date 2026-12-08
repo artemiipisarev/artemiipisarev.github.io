@@ -17,7 +17,7 @@
   }
   /* Signed-in owner gets a small Edit button */
   try {
-    if (localStorage.getItem('siteOwner') && !/preview=1/.test(location.search)) $('#ownerPill').hidden = false;
+    if (localStorage.getItem('siteOwner') && !/preview=1/.test(location.search)) { $('#ownerPill').hidden = false; document.body.classList.add('owner'); }
   } catch (_) {}
 
   /* Videos (mp4) play silently on a loop, only while they are on screen */
@@ -546,6 +546,28 @@
     linkBox.appendChild(a);
   });
   if (!C.email && !linkBox.children.length) contact.hidden = true;
+
+  /* ---------- Credits ---------- */
+  const credits = (SITE.credits || []).filter((c) => c && (c.name || c.role));
+  const creditsSec = $('#credits');
+  if (credits.length) {
+    const box = $('.credit-list', creditsSec);
+    credits.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'credit';
+      if (c.role) {
+        const r = document.createElement('small');
+        r.textContent = c.role;
+        row.appendChild(r);
+      }
+      const n = c.url ? document.createElement('a') : document.createElement('span');
+      n.textContent = c.name || c.url || '';
+      if (c.url) { n.href = c.url; n.target = '_blank'; n.rel = 'noopener'; }
+      row.appendChild(n);
+      box.appendChild(row);
+    });
+    creditsSec.hidden = false;
+  }
 
   /* ---------- Top bar: highlight the section you are in ---------- */
   const navLinks = [...document.querySelectorAll('.topbar a')];

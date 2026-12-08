@@ -38,6 +38,7 @@
         photos: (r.photos || []).filter(Boolean),
       })),
       collections: (s.collections || []).map((c) => ({ title: c.title || '', photos: (c.photos || []).filter(Boolean) })),
+      credits: (s.credits || []).map((c) => ({ role: c.role || '', name: c.name || '', url: c.url || '' })),
       contact: {
         email: (s.contact && s.contact.email) || '',
         links: ((s.contact && s.contact.links) || []).map((l) => ({ label: l.label || '', url: l.url || '' })),
@@ -258,6 +259,23 @@
         h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { C.links.push({ label: '', url: '' }); changed(); } }, '+ Add link'))));
   }
 
+  function creditsSection() {
+    const list = site.credits;
+    const rows = h('div', { class: 'fields' });
+    list.forEach((c, i) => {
+      rows.append(h('div', { class: 'line' },
+        h('input', { type: 'text', value: c.role, placeholder: 'Role, e.g. Photography', oninput: (e) => { c.role = e.target.value; touch(); } }),
+        h('input', { type: 'text', value: c.name, placeholder: 'Name', oninput: (e) => { c.name = e.target.value; touch(); } }),
+        h('input', { type: 'url', value: c.url, placeholder: 'Link (optional) https://...', oninput: (e) => { c.url = e.target.value; touch(); } }),
+        h('button', { type: 'button', class: 'small ghost', title: 'Move up', disabled: i === 0, onclick: () => move(list, i, i - 1) }, '\u2191'),
+        h('button', { type: 'button', class: 'small ghost', title: 'Move down', disabled: i === list.length - 1, onclick: () => move(list, i, i + 1) }, '\u2193'),
+        h('button', { type: 'button', class: 'small ghost danger', onclick: () => { list.splice(i, 1); changed(); } }, 'Remove')));
+    });
+    return section('Credits', 'Shown at the bottom of the site, centred. Leave it empty to hide the Credits part.',
+      rows,
+      h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { list.push({ role: '', name: '', url: '' }); changed(); } }, '+ Add credit')));
+  }
+
   function coverControls() {
     const fit = h('select', { onchange: (e) => { site.coverFit = e.target.value; touch(); } },
       h('option', { value: 'height', selected: site.coverFit === 'height' }, 'Fill the height, keep each photo\'s own width'),
@@ -275,7 +293,8 @@
       section('Cover', 'The big photos at the very top. Drag to reorder, or use the arrows on each photo.', coverControls(), strip(site.cover)),
       rowsSection(),
       collectionsSection(),
-      contactSection());
+      contactSection(),
+      creditsSection());
     window.scrollTo(0, y);
   }
 
@@ -318,6 +337,7 @@
       coverHeight: site.coverHeight,
       rows: site.rows.map((r) => ({ title: r.title || undefined, size: r.size, photos: r.photos })),
       collections: site.collections.map((c) => ({ title: c.title, photos: c.photos })),
+      credits: site.credits.filter((c) => c.name || c.role).map((c) => ({ role: c.role || undefined, name: c.name, url: c.url || undefined })),
       contact: { email: site.contact.email, links: site.contact.links.filter((l) => l.url) },
     };
     return HEADER + 'window.SITE = ' + JSON.stringify(out, null, 2) + ';\n';

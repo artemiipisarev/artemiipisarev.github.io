@@ -254,6 +254,17 @@ a { color: inherit; text-decoration: none; }
 .btn:hover, .btn:focus-visible { background: var(--text); color: var(--bg); outline: none; }
 .btn:hover small, .btn:focus-visible small { opacity: .8; }
 
+/* ---------- Credits (centred) ---------- */
+.credits { padding: clamp(64px, 9vw, 120px) var(--pad) 0; text-align: center; }
+.credits[hidden] { display: none; }
+.credits .section-label { text-align: center; }
+.credit-list { display: grid; gap: 22px; justify-items: center; }
+.credit { display: grid; gap: 6px; justify-items: center; }
+.credit small { color: var(--muted); font-size: .64rem; letter-spacing: .28em; text-transform: uppercase; }
+.credit span, .credit a { font-size: clamp(.95rem, 2.4vw, 1.25rem); letter-spacing: .02em; }
+.credit a { border-bottom: 1px solid var(--line); transition: border-color .2s; }
+.credit a:hover { border-color: var(--text); }
+
 /* ---------- Footer ---------- */
 footer {
   padding: 56px var(--pad) 48px;
@@ -345,14 +356,18 @@ footer {
 }
 
 /* ---------- Owner links ---------- */
+footer { position: relative; }
+/* Editor access: tiny, in the bottom right corner of the page */
 footer .edit {
-  display: block;
-  margin-top: 28px;
+  position: absolute;
+  right: var(--pad);
+  bottom: 14px;
   font-size: .5rem;
   letter-spacing: .2em;
   opacity: .3;
 }
 footer .edit:hover { opacity: .8; }
+body.owner footer .edit { display: none; }
 
 .owner-pill {
   position: fixed; right: 16px; bottom: 16px; z-index: 40;

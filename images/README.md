@@ -9,6 +9,7 @@ It asks for your password, so only you can use it.
   New photos are added at the front of the cover or row (the one you add first ends up furthest along). They are shrunk automatically (1800 px on the long side). GIFs and MP4 videos are kept as they are.
 - **Reorder:** drag a photo onto another one, or use the arrows on each photo. You can drag a photo into a different row or collection.
 - **Remove:** click the x on a photo. It disappears from the site but stays in the repo.
+- **Credits:** add role, name and an optional link; they show centred at the bottom of the site. Empty = hidden.
 - **Rows / Collections / Contact:** add, name, reorder and size them (rows can be small up to full screen height).
 - **Preview:** opens your real site with your changes before anyone else sees them.
 - **Publish changes:** the site updates in about a minute.
