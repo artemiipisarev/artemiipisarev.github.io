@@ -1,19 +1,25 @@
 // This file controls everything on your site: which photos show, in what order, the collections and your contact details.
-// The easiest way to change it is the editor page: open admin.html on your site (see images/README.md).
+// The easiest way to change it is the photo builder: open admin.html on your site (see images/README.md).
 // You can also edit it by hand. Photo names are files inside the "images" folder.
 window.SITE = {
   "cover": [
-    "cover-1.jpg",
-    "cover-2.jpg"
+    "cover-2.jpg",
+    "1a59ca23-0db6-496f-8c46-57ac2550ae71-561b.jpg",
+    "cover-1.jpg"
   ],
   "rows": [],
-  "collections": [],
+  "collections": [
+    {
+      "title": "",
+      "photos": []
+    }
+  ],
   "contact": {
-    "email": "your-email@example.com",
+    "email": "artemiipisarev06@gmail.com",
     "links": [
       {
         "label": "Instagram",
-        "url": "https://instagram.com/your-username"
+        "url": "https://www.instagram.com/artemii_pisarev/"
       }
     ]
   }
