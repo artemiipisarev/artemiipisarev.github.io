@@ -99,6 +99,10 @@
   }
   async function prepare(file) {
     const base = slug(file.name) + '-' + rand();
+    if (/^video\//.test(file.type) || /\.(mp4|m4v|webm)$/i.test(file.name)) {
+      if (file.size > 50e6) throw new Error('video too large');
+      return { name: base + (/webm/i.test(file.type + file.name) ? '.webm' : '.mp4'), blob: file, big: file.size > 20e6, video: true };
+    }
     if (file.type === 'image/gif' || /\.gif$/i.test(file.name)) return { name: base + '.gif', blob: file, big: file.size > 3e6 };
     let bmp;
     try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
@@ -116,10 +120,10 @@
     return { name: base + '.jpg', blob, big: false };
   }
   async function addFiles(list, files, front) {
-    files = files.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
+    files = files.filter((f) => /^(image|video)\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif|mp4|m4v|webm)$/i.test(f.name));
     if (!files.length) return;
     busy = true; updateBar();
-    setStatus(`Preparing ${files.length} photo${files.length > 1 ? 's' : ''}...`, 'busy');
+    setStatus(`Preparing ${files.length} file${files.length > 1 ? 's' : ''}...`, 'busy');
     let failed = 0, bigGif = false;
     for (const f of files) {
       try {
@@ -131,8 +135,8 @@
     }
     busy = false;
     changed();
-    if (failed) setStatus(`${failed} photo${failed > 1 ? 's' : ''} could not be read. iPhone HEIC photos: export as JPEG first.`, 'warn');
-    else if (bigGif) setStatus('One GIF is over 3 MB. It will work but may load slowly.', 'warn');
+    if (failed) setStatus(`${failed} file${failed > 1 ? 's' : ''} could not be read. iPhone HEIC photos: export as JPEG first. Videos must be MP4 and under 50 MB.`, 'warn');
+    else if (bigGif) setStatus('One file is large (GIF over 3 MB or video over 20 MB). It will work but may load slowly.', 'warn');
     else setStatus('');
   }
 
@@ -140,7 +144,9 @@
   function strip(list, front = true) {
     const wrap = h('div', { class: 'strip' });
     list.forEach((p, i) => {
-      const img = h('img', { src: thumbSrc(p), alt: '', draggable: 'false' });
+      const vid = /\.(mp4|m4v|webm)$/i.test(p);
+      const img = vid ? h('video', { src: thumbSrc(p) + '#t=0.1', muted: '', playsinline: '', preload: 'metadata', draggable: 'false' }) : h('img', { src: thumbSrc(p), alt: '', draggable: 'false' });
+      if (vid) img.muted = true;
       const t = h('div', { class: 'thumb', draggable: 'true', title: p },
         img,
         h('span', { class: 'num' }, String(i + 1)),
@@ -171,7 +177,7 @@
       wrap.append(t);
     });
 
-    const input = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    const input = h('input', { type: 'file', accept: 'image/*,video/mp4,video/webm,.mp4', multiple: true, hidden: true });
     input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; addFiles(list, f, front); });
     wrap.append(h('label', { class: 'add' }, input, h('span', {}, '+ Add photos')));
 

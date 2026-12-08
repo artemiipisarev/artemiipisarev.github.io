@@ -92,9 +92,9 @@ button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad)
   cursor: grab;
   border: 2px solid transparent;
 }
-.thumb img { display: block; height: 100%; width: auto; max-width: 240px; pointer-events: none; }
+.thumb img, .thumb video { display: block; height: 100%; width: auto; max-width: 240px; pointer-events: none; }
 .thumb.missing { width: 90px; }
-.thumb.missing img { display: none; }
+.thumb.missing img, .thumb.missing video { display: none; }
 .thumb.missing::before { content: "missing"; position: absolute; inset: 0; display: grid; place-items: center; font-size: .7rem; color: var(--bad); }
 .thumb.dragging { opacity: .35; }
 .thumb.over { border-color: var(--text); }

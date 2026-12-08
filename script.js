@@ -20,6 +20,33 @@
     if (localStorage.getItem('siteOwner') && !/preview=1/.test(location.search)) $('#ownerPill').hidden = false;
   } catch (_) {}
 
+  /* Videos (mp4) play silently on a loop, only while they are on screen */
+  const isVideo = (f) => /\.(mp4|m4v|webm)$/i.test(String(f));
+  const vio = 'IntersectionObserver' in window
+    ? new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+      }), { threshold: 0.05 })
+    : null;
+  function mediaEl(f) {
+    if (!isVideo(f)) {
+      const im = new Image();
+      im.alt = '';
+      im.draggable = false;
+      im.decoding = 'async';
+      im.src = src(f);
+      return im;
+    }
+    const v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.disablePictureInPicture = true;
+    v.preload = 'auto';
+    v.draggable = false;
+    v.src = src(f);
+    if (vio) vio.observe(v);
+    return v;
+  }
+
   /* Photo names in content.js are files inside the "images" folder */
   const src = (f) =>
     previewUrls[f] ? previewUrls[f] :
@@ -67,10 +94,7 @@
     order.forEach((f) => {
       const s = document.createElement('div');
       s.className = 'lb-slide';
-      const im = new Image();
-      im.alt = '';
-      im.draggable = false;
-      im.src = src(f);
+      const im = mediaEl(f);
       im.onerror = () => im.remove();
       s.appendChild(im);
       sc.appendChild(s);
@@ -139,9 +163,8 @@
     let setW = 0, slideW = 0, offs = [], wids = [], x = 0, v = 0, raf = 0, last = 0, wheelT = 0;
 
     const applyAR = (img) => {
-      if (img.naturalWidth && img.naturalHeight) {
-        img.parentElement.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(4));
-      }
+      const w = img.naturalWidth || img.videoWidth, hgt = img.naturalHeight || img.videoHeight;
+      if (w && hgt) img.parentElement.style.setProperty('--ar', (w / hgt).toFixed(4));
     };
 
     // Catch photo load/error for the originals and for the loop copies
@@ -152,8 +175,14 @@
         if (opts.onPhoto) opts.onPhoto(e.target, +e.target.parentElement.dataset.i);
       }
     }, true);
+    track.addEventListener('loadedmetadata', (e) => {   // videos: shape is known now
+      if (e.target.tagName === 'VIDEO') { applyAR(e.target); layout(); }
+    }, true);
+    track.addEventListener('loadeddata', (e) => {       // videos: first frame is ready (used for the name colour)
+      if (e.target.tagName === 'VIDEO' && opts.onPhoto) opts.onPhoto(e.target, +e.target.parentElement.dataset.i);
+    }, true);
     track.addEventListener('error', (e) => {
-      if (e.target.tagName === 'IMG') e.target.parentElement.classList.add('missing');
+      if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') e.target.parentElement.classList.add('missing');
     }, true);
 
     files.forEach((f, i) => {
@@ -161,12 +190,7 @@
       fig.className = 'slide ph';
       fig.dataset.i = i;
       fig.style.setProperty('--h', hue(i));
-      const im = new Image();
-      im.alt = '';
-      im.draggable = false;
-      im.decoding = 'async';
-      im.src = src(f);
-      fig.appendChild(im);
+      fig.appendChild(mediaEl(f));
       track.appendChild(fig);
     });
     const originals = [...track.children];
@@ -212,8 +236,9 @@
         originals.forEach((o) => {
           const k = o.cloneNode(true);
           track.appendChild(k);
-          const im = $('img', k);
-          if (im && im.complete) applyAR(im);
+          const im = $('img, video', k);
+          if (im && im.tagName === 'VIDEO' && vio) vio.observe(im);
+          if (im && (im.complete || im.readyState > 0)) applyAR(im);
         });
         have++;
       }
@@ -454,12 +479,13 @@
     const cv = document.createElement('div');
     cv.className = 'cover ph';
     cv.style.setProperty('--h', hue(ci));
-    const im = new Image();
-    im.alt = '';
-    im.src = src(files[0]);
-    im.onload = () => {
-      if (im.naturalWidth) cv.style.setProperty('--ar', (im.naturalWidth / im.naturalHeight).toFixed(4));
+    const im = mediaEl(files[0]);
+    const setAr = () => {
+      const w = im.naturalWidth || im.videoWidth, hh = im.naturalHeight || im.videoHeight;
+      if (w && hh) cv.style.setProperty('--ar', (w / hh).toFixed(4));
     };
+    im.onload = setAr;
+    im.onloadedmetadata = setAr;
     im.onerror = () => im.remove();
     cv.appendChild(im);
 

@@ -6,7 +6,7 @@ Open `https://artemiipisarev.github.io/admin.html`, or click the small **Edit** 
 It asks for your password, so only you can use it.
 
 - **Add photos:** click "+ Add photos" on the cover, a row or a collection, or drag photos from your computer onto it.
-  New photos are added at the front of the cover or row (the one you add first ends up furthest along). They are shrunk automatically (1800 px on the long side). GIFs are kept as they are.
+  New photos are added at the front of the cover or row (the one you add first ends up furthest along). They are shrunk automatically (1800 px on the long side). GIFs and MP4 videos are kept as they are.
 - **Reorder:** drag a photo onto another one, or use the arrows on each photo. You can drag a photo into a different row or collection.
 - **Remove:** click the x on a photo. It disappears from the site but stays in the repo.
 - **Rows / Collections / Contact:** add, name, reorder and size them (rows can be small up to full screen height).
@@ -37,3 +37,8 @@ The name on the cover takes its colour from the photo that is showing.
 
 The site does not crop your photos. Each is shown in its own shape, so crop them the way you like first.
 Keep each photo under about 500 KB. GIFs animate; keep them short and under 2 MB.
+
+## Videos
+
+Upload MP4 files (H.264) like photos, in the builder or in this folder. They play silently on a loop, only while on screen, and sit in carousels exactly like photos.
+Keep them short and under 20 MB (the builder accepts up to 50 MB). iPhone .mov files: export as MP4 first.
