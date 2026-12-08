@@ -27,7 +27,7 @@
     <button id="publish" type="button" disabled>Publish changes</button>
   </footer>
 
-  <script src="content.js"></script>
+  <script>document.write('<script src="content.js?t=' + Date.now() + '"><\/script>');</script>
   <script src="admin.js"></script>
 </body>
 </html>

@@ -359,7 +359,7 @@
       dirty = false;
       busy = false;
       updateBar();
-      setStatus('Published. Your site updates in about a minute (refresh it after that).', 'good');
+      setStatus('Published. Your site updates in about a minute (then refresh the page).', 'good');
     } catch (e) {
       busy = false;
       updateBar();
