@@ -497,6 +497,12 @@
     a.href = l.url;
     a.target = '_blank';
     a.rel = 'noopener';
+    const ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ico.setAttribute('viewBox', '0 0 24 24');
+    ico.setAttribute('class', 'i');
+    ico.setAttribute('aria-hidden', 'true');
+    ico.innerHTML = '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/>';
+    a.appendChild(ico);
     const name = document.createElement('span');
     name.textContent = l.label || l.url;
     a.appendChild(name);
