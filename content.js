@@ -3,11 +3,16 @@
 // You can also edit it by hand. Photo names are files inside the "images" folder.
 window.SITE = {
   "cover": [
-    "img-1003-csex.jpg",
-    "img-0993-gds3.jpg",
-    "cover-2.jpg",
-    "1a59ca23-0db6-496f-8c46-57ac2550ae71-561b.jpg",
-    "cover-1.jpg"
+    "untitled-1-lu5i.jpg",
+    "untitled-2-eeqh.jpg",
+    "sam-0862-vhgg.jpg",
+    "untitled-december-08-2026-at-13-44-06-1-d5jc.gif",
+    "e877dc8c-385a-4604-be69-f6798435809b-nvyp.jpg",
+    "img-3662-p1hn.jpg",
+    "img-3651-rjcm.jpg",
+    "sam-0857-g7jw.jpg",
+    "untitled-december-08-2026-at-14-01-31-1a5c.jpg",
+    "sam-0825-qbsl.jpg"
   ],
   "coverFit": "height",
   "coverHeight": 100,
