@@ -30,9 +30,7 @@ You can upload photos here with **Add file > Upload files** and then add their n
 
 ## The cover (top of the site)
 
-In the photo builder's Cover section you choose:
-- **Shape:** "Fill the height, keep each photo's own width" (default; portrait photos stay portrait and sit side by side) or "Fill the whole screen" (crops to fill, best for wide photos).
-- **Size:** full screen height, or 90 / 80 / 70 / 60% of it.
+Cover photos are never cropped: each one fills the screen's height and keeps its own width (a photo wider than the screen shrinks to fit). In the builder's Cover section you can choose the size: full screen height, or 90 / 80 / 70 / 60% of it.
 
 The name on the cover takes its colour from the photo that is showing.
 

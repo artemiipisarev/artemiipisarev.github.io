@@ -372,9 +372,8 @@
   const cover = (SITE.cover || []).filter(Boolean);
   if (cover.length) {
     // Cover shape: by default photos fill the screen's height and keep their own width.
-    const fill = SITE.coverFit === 'fill';
     const hp = [100, 90, 80, 70, 60].includes(+SITE.coverHeight) ? +SITE.coverHeight : 100;
-    hero.classList.toggle('fit-height', !fill);
+    hero.classList.add('fit-height');
     hero.style.setProperty('--hh', hp);
     const DEFAULT_INK = [244, 242, 238];
     const colours = [];
@@ -536,6 +535,7 @@
     ['load', 'loadeddata', 'error'].forEach((ev) => firstMedia.addEventListener(ev, res, { once: true }));
     setTimeout(res, 5000);                      // never keep the visitor waiting longer than this
   });
+  if (document.documentElement.classList.contains('skip-intro')) return;   // moving between pages: no loading screen
   Promise.all([mediaReady, new Promise((r) => setTimeout(r, 1500))]).then(() => {
     document.body.classList.add('revealed');
     const ld = $('.loader');

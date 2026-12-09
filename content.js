@@ -6,7 +6,6 @@ window.SITE = {
     "bkk-web-puc-xthc.jpg",
     "bkk-web-pic-2-874a.jpg"
   ],
-  "coverFit": "height",
   "coverHeight": 100,
   "rows": [
     {

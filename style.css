@@ -81,14 +81,14 @@ a { color: inherit; text-decoration: none; }
 }
 .hero .carousel { height: 100%; }
 .hero .track { height: 100%; }
-.hero .slide {
-  width: var(--cw, 100vw);
-  height: 100%;
-  aspect-ratio: auto;
+/* Cover photos are never cropped: full screen height and their own width; a photo wider than the screen shrinks to fit */
+.hero .track { align-items: center; }
+.hero .slide, .hero.fit-height .slide {
+  width: auto; max-width: none;
+  height: min(100%, calc(var(--cw, 100vw) / var(--ar)));
+  aspect-ratio: var(--ar);
 }
-.hero .slide img, .hero .slide video { object-position: 50% 30%; }
-/* Photos fill the screen's height and keep their own width (default) */
-.hero.fit-height .slide { width: auto; max-width: var(--cw, 100vw); aspect-ratio: var(--ar); }
+.hero .slide img, .hero .slide video { object-fit: contain; object-position: 50% 50%; }
 .hero.empty { background: var(--bg); }
 
 /* ---------- Cover: the name, alone on the photo, coloured from the photo ---------- */
@@ -127,7 +127,7 @@ body.revealed .intro { animation: introMove 1.9s cubic-bezier(.65, 0, .25, 1) 1.
   transition: opacity 1.1s ease;
 }
 body.revealed .loader { opacity: 0; pointer-events: none; }
-body:not(.revealed) { overflow: hidden; }
+html:not(.skip-intro) body:not(.revealed) { overflow: hidden; }
 .loader.gone { display: none; }
 
 /* ---------- Rows (built from content.js, flush against each other) ---------- */
@@ -399,4 +399,11 @@ footer .edit:hover { opacity: .8; }
     to   { opacity: 1; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); left: var(--pad); transform: translate(0, 0); font-size: .72rem; }
   }
   .mark { top: auto; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); transform: none; }
+}
+
+/* Already seen in this tab (moving between pages): no loading screen, the name is simply in its place */
+html.skip-intro .loader { display: none; }
+html.skip-intro .intro { animation: none; opacity: 1; top: 28px; left: var(--pad); transform: translate(0, -50%); font-size: .72rem; }
+@media (max-width: 700px) {
+  html.skip-intro .intro { top: auto; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); transform: none; }
 }

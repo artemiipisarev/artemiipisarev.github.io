@@ -30,7 +30,6 @@
     s = s || {};
     return {
       cover: (s.cover || []).filter(Boolean),
-      coverFit: s.coverFit === 'fill' ? 'fill' : 'height',
       coverHeight: [100, 90, 80, 70, 60].includes(+s.coverHeight) ? +s.coverHeight : 100,
       rows: (s.rows || []).map((r) => ({
         title: r.title || '',
@@ -325,13 +324,9 @@
   }
 
   function coverControls() {
-    const fit = h('select', { onchange: (e) => { site.coverFit = e.target.value; touch(); } },
-      h('option', { value: 'height', selected: site.coverFit === 'height' }, 'Fill the height, keep each photo\'s own width'),
-      h('option', { value: 'fill', selected: site.coverFit === 'fill' }, 'Fill the whole screen (crops the photo)'));
     const hs = h('select', { onchange: (e) => { site.coverHeight = +e.target.value; touch(); } },
       [100, 90, 80, 70, 60].map((n) => h('option', { value: n, selected: site.coverHeight === n }, n === 100 ? 'Full screen height' : n + '% of the screen height')));
     return h('div', { class: 'card-head' },
-      h('label', { class: 'inline' }, 'Shape ', fit),
       h('label', { class: 'inline' }, 'Size ', hs),
       toCollection(site.cover));
   }
@@ -382,7 +377,6 @@
   function contentText() {
     const out = {
       cover: site.cover,
-      coverFit: site.coverFit,
       coverHeight: site.coverHeight,
       rows: site.rows.map((r) => ({ title: r.title || undefined, size: r.size, height: r.size === 'custom' ? r.height : undefined, photos: r.photos })),
       collections: site.collections.map((c) => ({ title: c.title, photos: c.photos })),
