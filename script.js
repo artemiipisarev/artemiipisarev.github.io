@@ -85,8 +85,7 @@
     document.body.classList.add('lock');
     lbApi = buildCarousel(lbCar, files, '', {
       loop: true,
-      snap: true,
-      start: index,
+      start: index,            // free flowing like the cover (no snapping), and it loops
       onMove: (p) => {
         const i = ((Math.round(p) % lbTotal) + lbTotal) % lbTotal;
         if (i !== lbIdx) { lbIdx = i; label(); }
@@ -179,6 +178,7 @@
       slideW = wids[0];
       setW = wids.reduce((a, b) => a + b, 0);
       maxX = Math.max(0, setW - car.clientWidth);
+      if (opts.start && !userMoved) x = offs[opts.start] || 0;   // photos are still loading: stay on the chosen one
       if (!loop || !setW) { wrap(); render(); return; }
       // Enough copies that the screen is always full, however few photos there are
       const need = 1 + Math.ceil(car.clientWidth / setW);
@@ -238,10 +238,12 @@
     };
 
     // Drag (mouse, finger or pen); vertical swipes still scroll the page
+    let userMoved = false;
     let id = null, sx = 0, sy = 0, lx = 0, intent = null, moved = false, samples = [];
     car.addEventListener('pointerdown', (e) => {
       if (stacked() || maxX <= 0 || (e.pointerType === 'mouse' && e.button !== 0)) return;
       stop();
+      userMoved = true;
       id = e.pointerId;
       sx = lx = e.clientX;
       sy = e.clientY;
@@ -295,6 +297,7 @@
       if (!dx) return;
       e.preventDefault();
       stop();
+      userMoved = true;
       x += dx;
       wrap();
       render();
@@ -307,6 +310,7 @@
       const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!dir) return;
       e.preventDefault();
+      userMoved = true;
       if (opts.snap) stepTo(dir);
       else { v += dir * 1.4; glide(); }
     });
@@ -315,7 +319,7 @@
     layout();
     if (opts.start) { x = offs[opts.start] || 0; wrap(); render(); }
     return {
-      step: stepTo,
+      step: (d) => { userMoved = true; stepTo(d); },
       destroy() { stop(); clearTimeout(wheelT); window.removeEventListener('resize', layout); },
     };
   }
