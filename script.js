@@ -43,10 +43,6 @@
     return v;
   }
 
-  /* The name is the site's logo: tap it to go back to the top */
-  const logo = document.querySelector('.intro');
-  if (logo) logo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
   /* Photo names in content.js are files inside the "images" folder */
   const src = (f) =>
     previewUrls[f] ? previewUrls[f] :
@@ -56,102 +52,56 @@
   /* ---------- Cover: name intro (letters fade in, then it disappears) ---------- */
   const hero = $('.hero');
 
-  /* ---------- Full-screen viewer ---------- */
+  /* ---------- Full-screen viewer: the same smooth carousel engine, and it loops ---------- */
   const lb = $('.lb');
-  const sc = $('.lb-scroller', lb);
   const lbTitle = $('.lb-title', lb);
-  let cur = 0, total = 0, ttl = '', suppressZone = false;
+  let lbApi = null, lbCar = null, lbIdx = 0, lbTotal = 0, lbTtl = '';
 
   const label = () => {
-    lbTitle.textContent = ttl;
+    lbTitle.textContent = lbTtl;
     const n = document.createElement('small');
-    n.textContent = `${cur + 1} / ${total}`;
+    n.textContent = `${lbIdx + 1} / ${lbTotal}`;
     lbTitle.appendChild(n);
   };
-  // Collections loop: a copy of the last photo sits before the first, and a copy of the first after the last
-  const off = () => (total > 1 ? 1 : 0);
-  const goTo = (i, smooth = true) => {          // i may be -1 or total: that is the loop copy
-    const t = Math.max(-off(), Math.min(total - 1 + off(), i));
-    sc.scrollTo({ left: (t + off()) * sc.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
-  };
-  const step = (d) => goTo(cur + d);
-  let settleT = 0;
-  const settle = () => {                        // after landing on a copy, jump to the real photo (unnoticeable)
-    if (total < 2) return;
-    const p = Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth));
-    const real = p === 0 ? total : p === total + 1 ? 1 : 0;
-    if (!real) return;
-    sc.style.scrollBehavior = 'auto';
-    sc.scrollLeft = real * sc.clientWidth;
-    requestAnimationFrame(() => { sc.style.scrollBehavior = ''; });
-  };
-  function openLb(files, index, title) {
-    total = files.length;
-    ttl = title || '';
-    cur = index;
-    sc.replaceChildren();
-    const order = total > 1 ? [files[total - 1], ...files, files[0]] : files;
-    order.forEach((f) => {
-      const s = document.createElement('div');
-      s.className = 'lb-slide';
-      const im = mediaEl(f);
-      im.onerror = () => im.remove();
-      s.appendChild(im);
-      sc.appendChild(s);
-    });
-    lb.hidden = false;
-    document.body.classList.add('lock');
-    sc.style.scrollBehavior = 'auto';
-    sc.scrollLeft = (index + off()) * sc.clientWidth;
-    requestAnimationFrame(() => { sc.style.scrollBehavior = ''; });
-    label();
-    $('.lb-close', lb).focus({ preventScroll: true });
-  }
-  function closeLb() {
+  function closeLb(keepOpen) {
+    if (lbApi) { lbApi.destroy(); lbApi = null; }
+    if (lbCar) { lbCar.remove(); lbCar = null; }
+    if (keepOpen === true) return;
     lb.hidden = true;
     document.body.classList.remove('lock');
-    sc.replaceChildren();
   }
-
-  $('.lb-close', lb).addEventListener('click', closeLb);
-  sc.addEventListener('scroll', () => {
-    const i = ((Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth)) - off()) % total + total) % total;
-    if (i !== cur) { cur = i; label(); }
-    clearTimeout(settleT);
-    settleT = setTimeout(settle, 140);
-  }, { passive: true });
-  window.addEventListener('resize', () => { if (!lb.hidden) goTo(cur, false); });
+  function openLb(files, index, title) {
+    closeLb(true);
+    lbTotal = files.length;
+    lbTtl = title || '';
+    lbIdx = index;
+    lbCar = document.createElement('div');
+    lbCar.className = 'carousel lb-car';
+    lbCar.tabIndex = 0;
+    lbCar.setAttribute('aria-label', lbTtl || 'Photos');
+    lbCar.innerHTML = '<div class="track"></div>';
+    lb.prepend(lbCar);
+    lb.hidden = false;                          // must be visible so the photos can be measured
+    document.body.classList.add('lock');
+    lbApi = buildCarousel(lbCar, files, '', {
+      loop: true,
+      snap: true,
+      start: index,
+      onMove: (p) => {
+        const i = ((Math.round(p) % lbTotal) + lbTotal) % lbTotal;
+        if (i !== lbIdx) { lbIdx = i; label(); }
+      },
+      onTap: (e) => {                           // click the left or right side to go back or forward
+        const r = lbCar.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+        if (f < 0.28) lbApi.step(-1); else if (f > 0.72) lbApi.step(1);
+      },
+    });
+    label();
+    lbCar.focus({ preventScroll: true });
+  }
+  $('.lb-close', lb).addEventListener('click', () => closeLb());
   document.addEventListener('keydown', (e) => {
-    if (lb.hidden) return;
-    if (e.key === 'Escape') closeLb();
-    if (e.key === 'ArrowLeft') step(-1);
-    if (e.key === 'ArrowRight') step(1);
-  });
-  $('.lb-zone-prev', lb).addEventListener('click', () => { if (!suppressZone) step(-1); });
-  $('.lb-zone-next', lb).addEventListener('click', () => { if (!suppressZone) step(1); });
-
-  // Mouse: drag the photo sideways (touch screens already swipe natively)
-  let md = null;
-  lb.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.lb-close')) return;
-    md = { x: e.clientX, left: sc.scrollLeft, idx: cur, moved: false };
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!md) return;
-    const dx = e.clientX - md.x;
-    if (!md.moved && Math.abs(dx) > 5) { md.moved = true; lb.classList.add('dragging'); }
-    if (md.moved) sc.scrollLeft = md.left - dx;
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (!md) return;
-    const m = md;
-    md = null;
-    if (!m.moved) return;
-    const dx = e.clientX - m.x;
-    lb.classList.remove('dragging');
-    goTo(m.idx + (dx < -60 ? 1 : dx > 60 ? -1 : 0));
-    suppressZone = true;
-    setTimeout(() => { suppressZone = false; }, 60);
+    if (!lb.hidden && e.key === 'Escape') closeLb();
   });
 
   /* ---------- Carousel: drag with momentum, loops forever, no gaps ---------- */
@@ -324,6 +274,7 @@
       if (e.pointerId !== id) return;
       id = null;
       car.classList.remove('grabbing');
+      if (intent === null && e.type === 'pointerup' && opts.onTap) opts.onTap(e);
       if (intent !== 'x') return;
       const now = performance.now();
       const s = samples.filter((a) => now - a[0] < 100);
@@ -362,6 +313,11 @@
 
     window.addEventListener('resize', layout);
     layout();
+    if (opts.start) { x = offs[opts.start] || 0; wrap(); render(); }
+    return {
+      step: stepTo,
+      destroy() { stop(); clearTimeout(wheelT); window.removeEventListener('resize', layout); },
+    };
   }
 
   /* ---------- Cover: the name takes its colour from the photos ---------- */
@@ -454,7 +410,9 @@
     const files = (r.photos || []).filter(Boolean);
     if (!files.length) return;
     const sec = document.createElement('section');
-    sec.className = `row size-${['s', 'm', 'l', 'xl', 'f'].includes(r.size) ? r.size : 'l'}`;
+    const size = ['auto', 's', 'm', 'l', 'xl', 'f', 'custom'].includes(r.size) ? r.size : 'auto';
+    sec.className = `row size-${size}`;
+    if (size === 'custom') sec.style.setProperty('--rh', `${Math.max(20, Math.min(100, +r.height || 60))}svh`);
     sec.setAttribute('aria-label', `Photos ${ri + 1}`);
     const car = document.createElement('div');
     car.className = 'carousel';
@@ -462,7 +420,7 @@
     car.innerHTML = '<div class="track"></div>';
     sec.appendChild(car);
     rowsBox.appendChild(sec);
-    buildCarousel(car, files, r.title || '');
+    buildCarousel(car, files, r.title || '', { loop: true });   // rows loop, every photo the same height
   });
 
   /* ---------- Collections ---------- */
@@ -482,12 +440,6 @@
     cv.className = 'cover ph';
     cv.style.setProperty('--h', hue(ci));
     const im = mediaEl(files[0]);
-    const setAr = () => {
-      const w = im.naturalWidth || im.videoWidth, hh = im.naturalHeight || im.videoHeight;
-      if (w && hh) cv.style.setProperty('--ar', (w / hh).toFixed(4));
-    };
-    im.onload = setAr;
-    im.onloadedmetadata = setAr;
     im.onerror = () => im.remove();
     cv.appendChild(im);
 
@@ -549,30 +501,13 @@
   });
   if (!C.email && !linkBox.children.length) contact.hidden = true;
 
-  /* ---------- Credits ---------- */
-  const credits = (SITE.credits || []).filter((c) => c && (c.name || c.role));
-  const creditsSec = $('#credits');
-  if (credits.length) {
-    const box = $('.credit-list', creditsSec);
-    credits.forEach((c) => {
-      const row = document.createElement('div');
-      row.className = 'credit';
-      if (c.role) {
-        const r = document.createElement('small');
-        r.textContent = c.role;
-        row.appendChild(r);
-      }
-      const n = c.url ? document.createElement('a') : document.createElement('span');
-      n.textContent = c.name || c.url || '';
-      if (c.url) { n.href = c.url; n.target = '_blank'; n.rel = 'noopener'; }
-      row.appendChild(n);
-      box.appendChild(row);
-    });
-    creditsSec.hidden = false;
-  }
+  /* ---------- Credits live on their own page (credits.html); the menu link shows only if there are any ---------- */
+  const hasCredits = (SITE.credits || []).some((c) => c && (c.name || c.role));
 
   /* ---------- Top bar: highlight the section you are in ---------- */
-  const navLinks = [...document.querySelectorAll('.topbar a')];
+  const navLinks = [...document.querySelectorAll('.topbar a[href^="#"]')];
+  const creditsLink = $('.topbar a[href="credits.html"]');
+  if (creditsLink && !hasCredits) creditsLink.hidden = true;
   const navTargets = navLinks.map((a) => $(a.getAttribute('href')));
   navLinks.forEach((a, i) => { if (!navTargets[i] || navTargets[i].hidden) a.hidden = true; });
   const bar = $('.topbar');
@@ -592,4 +527,18 @@
   window.addEventListener('scroll', markNav, { passive: true });
   window.addEventListener('resize', markNav);
   markNav();
+
+  /* ---------- Loading screen: black + the name; once the first cover photo is ready it fades to reveal the cover ---------- */
+  const firstMedia = $('#cover .slide img, #cover .slide video');
+  const mediaReady = new Promise((res) => {
+    if (!firstMedia) return res();
+    if ((firstMedia.complete && firstMedia.naturalWidth) || firstMedia.readyState >= 2) return res();
+    ['load', 'loadeddata', 'error'].forEach((ev) => firstMedia.addEventListener(ev, res, { once: true }));
+    setTimeout(res, 5000);                      // never keep the visitor waiting longer than this
+  });
+  Promise.all([mediaReady, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    document.body.classList.add('revealed');
+    const ld = $('.loader');
+    if (ld) setTimeout(() => ld.classList.add('gone'), 1300);
+  });
 })();

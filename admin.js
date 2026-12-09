@@ -4,7 +4,7 @@
   /* Where your site lives on GitHub */
   const CFG = { owner: 'artemiipisarev', repo: 'artemiipisarev.github.io', branch: 'main' };
   const MAX_SIDE = 1800;                       // uploaded photos are shrunk to this many pixels on the long side
-  const SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large'], ['f', 'Full screen height']];
+  const SIZES = [['auto', 'Auto: every photo the same height'], ['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large'], ['f', 'Full screen height'], ['custom', 'Custom (slider)']];
   const TOKEN_KEY = 'siteEditorSession';
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -34,7 +34,8 @@
       coverHeight: [100, 90, 80, 70, 60].includes(+s.coverHeight) ? +s.coverHeight : 100,
       rows: (s.rows || []).map((r) => ({
         title: r.title || '',
-        size: SIZES.some((x) => x[0] === r.size) ? r.size : 'l',
+        size: SIZES.some((x) => x[0] === r.size) ? r.size : 'auto',
+        height: Math.max(20, Math.min(100, Math.round(+r.height || 60))),
         photos: (r.photos || []).filter(Boolean),
       })),
       collections: (s.collections || []).map((c) => ({ title: c.title || '', photos: (c.photos || []).filter(Boolean) })),
@@ -244,16 +245,25 @@
     return wrap;
   }
 
+  /* Height slider for a row set to Custom: 20-100% of the screen's height */
+  function heightSlider(r) {
+    const out = h('span', { class: 'hint' }, `${r.height}% of the screen`);
+    const range = h('input', { type: 'range', min: 20, max: 100, step: 5, value: r.height, 'aria-label': 'Row height',
+      oninput: (e) => { r.height = +e.target.value; out.textContent = `${r.height}% of the screen`; touch(); } });
+    return h('label', { class: 'inline' }, range, out);
+  }
+
   function rowsSection() {
     const box = h('div', { class: 'stack' });
     site.rows.forEach((r, ri) => {
-      const sel = h('select', { onchange: (e) => { r.size = e.target.value; touch(); } },
+      const sel = h('select', { onchange: (e) => { r.size = e.target.value; changed(); } },
         SIZES.map(([k, label]) => h('option', { value: k, selected: r.size === k }, label)));
       box.append(h('div', { class: 'card' },
         h('div', { class: 'card-head' },
           h('strong', {}, `Row ${ri + 1}`),
           h('label', { class: 'inline' }, 'Name ', h('input', { type: 'text', value: r.title, placeholder: 'optional', oninput: (e) => { r.title = e.target.value; touch(); } })),
           h('label', { class: 'inline' }, 'Height ', sel),
+          r.size === 'custom' ? heightSlider(r) : '',
           h('span', { class: 'spacer' }),
           toCollection(r.photos),
           h('button', { type: 'button', class: 'small ghost', disabled: ri === 0, title: 'Move row up', onclick: () => move(site.rows, ri, ri - 1) }, '↑'),
@@ -261,8 +271,8 @@
           h('button', { type: 'button', class: 'small ghost danger', onclick: () => { if (!r.photos.length || confirm('Remove this row from the site? Your uploaded photos stay in the repo.')) { site.rows.splice(ri, 1); changed(); } } }, 'Remove row')),
         strip(r.photos)));
     });
-    box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.rows.push({ title: '', size: 'l', photos: [] }); changed(); } }, '+ Add row')));
-    return section('Rows', 'Rows of photos under the cover. Rows scroll freely sideways and stop at the ends. Photos keep their own shape, so crop them first if you want a certain ratio.', box);
+    box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.rows.push({ title: '', size: 'auto', height: 60, photos: [] }); changed(); } }, '+ Add row')));
+    return section('Rows', 'Rows of photos under the cover. They loop sideways. Photos are never cropped; with "Auto" every photo in a row gets the same height (smaller ones are scaled up to match), or pick a size yourself.', box);
   }
 
   function collectionsSection() {
@@ -374,7 +384,7 @@
       cover: site.cover,
       coverFit: site.coverFit,
       coverHeight: site.coverHeight,
-      rows: site.rows.map((r) => ({ title: r.title || undefined, size: r.size, photos: r.photos })),
+      rows: site.rows.map((r) => ({ title: r.title || undefined, size: r.size, height: r.size === 'custom' ? r.height : undefined, photos: r.photos })),
       collections: site.collections.map((c) => ({ title: c.title, photos: c.photos })),
       credits: site.credits.filter((c) => c.name || c.role).map((c) => ({ role: c.role || undefined, name: c.name, url: c.url || undefined })),
       contact: { email: site.contact.email, links: site.contact.links.filter((l) => l.url) },

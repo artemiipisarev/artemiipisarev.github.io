@@ -7,9 +7,13 @@
   <meta name="description" content="Artemii Pisarev">
   <meta name="theme-color" content="#0a0a0a">
   <meta property="og:title" content="Artemii Pisarev">
-  <link rel="stylesheet" href="style.css?v=20261208">
+  <link rel="stylesheet" href="style.css?v=20261209">
 </head>
 <body>
+
+  <!-- LOADING SCREEN: black, with the name (the name itself is the h1 below) -->
+  <div class="loader" aria-hidden="true"></div>
+  <noscript><style>.loader{display:none}body:not(.revealed){overflow:auto}.intro{opacity:1}</style></noscript>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -20,7 +24,7 @@
     <a href="#top">Home</a>
     <a href="#albums">Collections</a>
     <a href="#contact">Contact</a>
-    <a href="#credits">Credits</a>
+    <a href="credits.html">Credits</a>
   </nav>
 
   <!-- COVER: photos come from content.js -->
@@ -45,27 +49,18 @@
     <a class="big-link" href="#"></a>
   </section>
 
-  <!-- CREDITS: set in content.js (edit them in the photo builder) -->
-  <section class="credits" id="credits" hidden>
-    <h2 class="section-label">Credits</h2>
-    <div class="credit-list"></div>
-  </section>
-
   <footer>Artemii Pisarev<a class="edit" href="admin.html">editor access</a></footer>
 
   <!-- FULL-SCREEN VIEWER -->
   <div class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <div class="lb-scroller"></div>
     <div class="lb-top">
       <div class="lb-title"></div>
       <button class="lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
     </div>
-    <div class="lb-zone lb-zone-prev" aria-hidden="true"></div>
-    <div class="lb-zone lb-zone-next" aria-hidden="true"></div>
   </div>
 
   <!-- content.js is always fetched fresh so published changes show up right away -->
   <script>document.write('<script src="content.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="script.js?v=20261208"></script>
+  <script src="script.js?v=20261209"></script>
 </body>
 </html>
