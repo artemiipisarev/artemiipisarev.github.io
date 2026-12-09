@@ -207,6 +207,33 @@
       h('div', { class: 'section-head' }, h('h2', {}, title), blurb ? h('p', {}, blurb) : ''),
       ...body);
 
+  /* "Make a collection from these photos": moves them out of the cover or row into a new collection */
+  function toCollection(list) {
+    const wrap = h('span', { class: 'inline' });
+    const showButton = () => {
+      wrap.replaceChildren(h('button', { type: 'button', class: 'small ghost', disabled: !list.length, title: list.length ? '' : 'Add photos first', onclick: showForm }, 'Create collection from these photos'));
+    };
+    const showForm = () => {
+      const name = h('input', { type: 'text', placeholder: 'Collection name, e.g. Phuket 2026', 'aria-label': 'Collection name' });
+      const go = () => {
+        const title = name.value.trim();
+        if (!title) { name.focus(); return; }
+        site.collections.push({ title, photos: [...list] });
+        const n = list.length;
+        list.length = 0;                      // the cover or row is now empty, ready for different photos
+        changed();
+        setStatus(`Created the collection "${title}" with ${n} photo${n === 1 ? '' : 's'}. Publish to save it.`, 'good');
+      };
+      name.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') showButton(); });
+      wrap.replaceChildren(name,
+        h('button', { type: 'button', class: 'small', onclick: go }, 'Create'),
+        h('button', { type: 'button', class: 'small ghost', onclick: showButton }, 'Cancel'));
+      name.focus();
+    };
+    showButton();
+    return wrap;
+  }
+
   function rowsSection() {
     const box = h('div', { class: 'stack' });
     site.rows.forEach((r, ri) => {
@@ -218,6 +245,7 @@
           h('label', { class: 'inline' }, 'Name ', h('input', { type: 'text', value: r.title, placeholder: 'optional', oninput: (e) => { r.title = e.target.value; touch(); } })),
           h('label', { class: 'inline' }, 'Height ', sel),
           h('span', { class: 'spacer' }),
+          toCollection(r.photos),
           h('button', { type: 'button', class: 'small ghost', disabled: ri === 0, title: 'Move row up', onclick: () => move(site.rows, ri, ri - 1) }, '↑'),
           h('button', { type: 'button', class: 'small ghost', disabled: ri === site.rows.length - 1, title: 'Move row down', onclick: () => move(site.rows, ri, ri + 1) }, '↓'),
           h('button', { type: 'button', class: 'small ghost danger', onclick: () => { if (!r.photos.length || confirm('Remove this row from the site? Your uploaded photos stay in the repo.')) { site.rows.splice(ri, 1); changed(); } } }, 'Remove row')),
@@ -284,7 +312,8 @@
       [100, 90, 80, 70, 60].map((n) => h('option', { value: n, selected: site.coverHeight === n }, n === 100 ? 'Full screen height' : n + '% of the screen height')));
     return h('div', { class: 'card-head' },
       h('label', { class: 'inline' }, 'Shape ', fit),
-      h('label', { class: 'inline' }, 'Size ', hs));
+      h('label', { class: 'inline' }, 'Size ', hs),
+      toCollection(site.cover));
   }
 
   function renderAll() {
