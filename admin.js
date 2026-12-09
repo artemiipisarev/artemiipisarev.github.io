@@ -214,19 +214,29 @@
       wrap.replaceChildren(h('button', { type: 'button', class: 'small ghost', disabled: !list.length, title: list.length ? '' : 'Add photos first', onclick: showForm }, 'Create collection from these photos'));
     };
     const showForm = () => {
-      const name = h('input', { type: 'text', placeholder: 'Collection name, e.g. Phuket 2026', 'aria-label': 'Collection name' });
+      const name = h('input', { type: 'text', placeholder: 'New collection name, e.g. Phuket 2026', 'aria-label': 'Collection name' });
+      const pick = h('select', { 'aria-label': 'Which collection', onchange: () => { name.hidden = pick.value !== 'new'; if (!name.hidden) name.focus(); } },
+        h('option', { value: 'new' }, '+ New collection'),
+        site.collections.map((c, i) => h('option', { value: String(i) }, c.title || `Untitled collection ${i + 1}`)));
       const go = () => {
-        const title = name.value.trim();
-        if (!title) { name.focus(); return; }
-        site.collections.push({ title, photos: [...list] });
         const n = list.length;
+        let title;
+        if (pick.value === 'new') {
+          title = name.value.trim();
+          if (!title) { name.focus(); return; }
+          site.collections.push({ title, photos: [...list] });
+        } else {
+          const c = site.collections[+pick.value];
+          title = c.title || 'the collection';
+          c.photos.push(...list);             // added at the end of that collection
+        }
         list.length = 0;                      // the cover or row is now empty, ready for different photos
         changed();
-        setStatus(`Created the collection "${title}" with ${n} photo${n === 1 ? '' : 's'}. Publish to save it.`, 'good');
+        setStatus(`Moved ${n} photo${n === 1 ? '' : 's'} into "${title}". Publish to save it.`, 'good');
       };
       name.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') showButton(); });
-      wrap.replaceChildren(name,
-        h('button', { type: 'button', class: 'small', onclick: go }, 'Create'),
+      wrap.replaceChildren(pick, name,
+        h('button', { type: 'button', class: 'small', onclick: go }, 'Move photos'),
         h('button', { type: 'button', class: 'small ghost', onclick: showButton }, 'Cancel'));
       name.focus();
     };
