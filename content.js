@@ -6,17 +6,17 @@ window.SITE = {
     "bkk-web-puc-xthc.jpg",
     "bkk-web-pic-2-874a.jpg"
   ],
-  "coverFit": "fill",
+  "coverFit": "height",
   "coverHeight": 100,
   "rows": [
     {
       "title": "recents ",
-      "size": "auto",
+      "size": "m",
       "photos": [
         "img-0337-pcj0.jpg",
-        "untitled-december-09-2026-at-11-37-08-pbyk.jpg",
-        "untitled-december-09-2026-at-11-37-08-2-fsbe.jpg",
+        "untitled-december-09-2026-at-11-37-08-1-nxqk.jpg",
         "img-0751-8g1l.mp4",
+        "untitled-december-09-2026-at-11-37-08-2-fsbe.jpg",
         "img-0545-18y5.jpg"
       ]
     }
