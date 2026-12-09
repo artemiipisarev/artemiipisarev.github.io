@@ -3,31 +3,60 @@
 // You can also edit it by hand. Photo names are files inside the "images" folder.
 window.SITE = {
   "cover": [
-    "untitled-1-lu5i.jpg",
-    "untitled-2-eeqh.jpg",
-    "sam-0825-qbsl.jpg",
-    "untitled-december-08-2026-at-13-44-06-1-d5jc.gif",
-    "e877dc8c-385a-4604-be69-f6798435809b-nvyp.jpg",
-    "img-3662-p1hn.jpg",
-    "img-3651-rjcm.jpg",
-    "untitled-december-08-2026-at-14-01-31-1a5c.jpg",
-    "sam-0857-g7jw.jpg"
+    "bkk-web-puc-xthc.jpg",
+    "bkk-web-pic-2-874a.jpg"
   ],
   "coverFit": "height",
   "coverHeight": 100,
   "rows": [
     {
-      "size": "l",
-      "photos": []
+      "title": "recents ",
+      "size": "m",
+      "photos": [
+        "img-0337-pcj0.jpg",
+        "untitled-december-09-2026-at-11-37-08-pbyk.jpg",
+        "untitled-december-09-2026-at-11-37-08-2-fsbe.jpg",
+        "img-0751-8g1l.mp4",
+        "img-0545-18y5.jpg"
+      ]
     }
   ],
   "collections": [
     {
-      "title": "",
-      "photos": []
+      "title": "Bangkok 26'",
+      "photos": [
+        "img-e2654-uuut.jpg",
+        "untitled-december-09-2026-at-11-37-08-3-13jr.jpg",
+        "img-4798-flde.jpg",
+        "img-4809-y62i.jpg",
+        "100-1548-zf7n.jpg",
+        "hnwc5262-vghg.jpg",
+        "bqov5957-1xza.jpg",
+        "img-3061-u0li.jpg"
+      ]
+    },
+    {
+      "title": "Halloween 26'",
+      "photos": [
+        "untitled-1-lu5i.jpg",
+        "untitled-2-eeqh.jpg",
+        "sam-0825-qbsl.jpg",
+        "untitled-december-08-2026-at-13-44-06-1-d5jc.gif",
+        "e877dc8c-385a-4604-be69-f6798435809b-nvyp.jpg",
+        "img-3662-p1hn.jpg",
+        "img-3651-rjcm.jpg",
+        "untitled-december-08-2026-at-14-01-31-1a5c.jpg",
+        "sam-0857-g7jw.jpg"
+      ]
     }
   ],
-  "credits": [],
+  "credits": [
+    {
+      "role": "Halloween Photographer ",
+      "name": "Kaylie Chea ",
+      "url": "https://www.instagram.com/kayliechea?utm_source=ig_web_button_share_sheet&cnvx=ZDNlZDc0MzIxNw=="
+    }
+  ],
   "contact": {
     "email": "artemiipisarev06@gmail.com",
     "links": [
