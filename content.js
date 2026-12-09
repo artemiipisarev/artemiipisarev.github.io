@@ -6,12 +6,12 @@ window.SITE = {
     "bkk-web-puc-xthc.jpg",
     "bkk-web-pic-2-874a.jpg"
   ],
-  "coverFit": "height",
+  "coverFit": "fill",
   "coverHeight": 100,
   "rows": [
     {
       "title": "recents ",
-      "size": "m",
+      "size": "s",
       "photos": [
         "img-0337-pcj0.jpg",
         "untitled-december-09-2026-at-11-37-08-pbyk.jpg",
