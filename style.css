@@ -93,10 +93,11 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- Cover: the name, alone on the photo, coloured from the photo ---------- */
 .intro {
-  position: absolute;
-  top: var(--mid, 50%); left: 50%;
+  position: fixed;                 /* after the animation it stays put as the site's logo, in the header */
+  top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 3;
+  z-index: 31;
+  cursor: pointer;
   margin: 0;
   white-space: nowrap;
   /* Every pixel of the name is the opposite colour of the photo pixel behind it */
@@ -106,15 +107,14 @@ a { color: inherit; text-decoration: none; }
   font-weight: 400;
   letter-spacing: .14em;
   text-transform: uppercase;
-  pointer-events: none;
 }
-/* The name fades in at the centre, then glides to the top right and stays there */
+/* The name fades in at the centre, then glides to the top left, where it stays as the logo in the header */
 .intro { opacity: 0; animation: introLife 4.6s cubic-bezier(.65, 0, .25, 1) .5s forwards; }
 @keyframes introLife {
-  0%   { opacity: 0; top: var(--mid, 50%); left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
+  0%   { opacity: 0; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
   16%  { opacity: 1; }
-  50%  { opacity: 1; top: var(--mid, 50%); left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
-  100% { opacity: 1; top: var(--pad); left: calc(100% - var(--pad)); transform: translate(-100%, 0); font-size: .66rem; }
+  50%  { opacity: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
+  100% { opacity: 1; top: 28px; left: var(--pad); transform: translate(0, -50%); font-size: .72rem; }
 }
 .hero.empty .intro { animation: none; opacity: 1; }
 
@@ -381,11 +381,18 @@ footer .edit:hover { opacity: .8; }
 
 /* ---------- Phones: the cover goes downwards and photos are never cropped ---------- */
 @media (max-width: 700px) {
-  .hero { --mid: 50svh; height: auto; min-height: 0; }
+  .hero { height: auto; min-height: 0; }
   .hero .carousel { height: auto; touch-action: auto; cursor: default; }
   .hero .track { flex-direction: column; width: 100%; height: auto; transform: none !important; }
   .hero .slide, .hero.fit-height .slide {
     width: 100% !important; max-width: none; height: auto; aspect-ratio: var(--ar);
   }
   .hero .slide img, .hero .slide video { object-fit: cover; }   /* box already matches the photo's shape */
+}
+
+/* Phones: logo on the left, menu on the right so they never overlap */
+@media (max-width: 700px) {
+  .topbar { justify-content: flex-end; padding-right: var(--pad); gap: 16px; }
+  .topbar a { font-size: .6rem; letter-spacing: .18em; }
+  .topbar a::after { right: .18em; }
 }

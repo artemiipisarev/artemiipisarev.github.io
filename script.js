@@ -43,6 +43,10 @@
     return v;
   }
 
+  /* The name is the site's logo: tap it to go back to the top */
+  const logo = document.querySelector('.intro');
+  if (logo) logo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
   /* Photo names in content.js are files inside the "images" folder */
   const src = (f) =>
     previewUrls[f] ? previewUrls[f] :
