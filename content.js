@@ -3,7 +3,7 @@
 // You can also edit it by hand. Photo names are files inside the "images" folder.
 window.SITE = {
   "cover": [
-    "untitled-december-09-2026-at-11-37-08-4-qws3.jpg"
+    "untitled-december-09-2026-at-11-37-08-4--e2qv.jpg"
   ],
   "coverHeight": 100,
   "rows": [
