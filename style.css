@@ -413,3 +413,9 @@ html.skip-intro .intro { animation: none; opacity: 1; top: 28px; left: var(--pad
 @media (max-width: 700px) {
   html.skip-intro .intro { top: auto; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); transform: none; }
 }
+
+/* Footer: Credits link above the name, centred, on every page */
+footer { display: grid; justify-items: center; gap: 18px; }
+.foot-link { color: var(--text); font-size: .68rem; letter-spacing: .32em; text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 4px; transition: border-color .2s; }
+.foot-link:hover { border-color: var(--text); }
+.foot-link[hidden] { display: none; }

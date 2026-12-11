@@ -509,8 +509,8 @@
 
   /* ---------- Top bar: highlight the section you are in ---------- */
   const navLinks = [...document.querySelectorAll('.topbar a[href^="#"]')];
-  const creditsLink = $('.topbar a[href="credits.html"]');
-  if (creditsLink && !hasCredits) creditsLink.hidden = true;
+  const creditsLink = $('.foot-link');
+  if (creditsLink && hasCredits) creditsLink.hidden = false;
   const navTargets = navLinks.map((a) => $(a.getAttribute('href')));
   navLinks.forEach((a, i) => { if (!navTargets[i] || navTargets[i].hidden) a.hidden = true; });
   const bar = $('.topbar');
