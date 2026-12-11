@@ -3,13 +3,15 @@
 // You can also edit it by hand. Photo names are files inside the "images" folder.
 window.SITE = {
   "cover": [
-    "untitled-december-09-2026-at-11-37-08-4--e2qv.jpg"
+    "bkk-web-puc-7w56.jpg",
+    "bkk-web-pic-2-xcqu.jpg",
+    "dsc07819-d8qe.jpg"
   ],
   "coverHeight": 100,
   "rows": [
     {
       "title": "recents ",
-      "size": "f",
+      "size": "m",
       "photos": [
         "img-0337-pcj0.jpg",
         "img-0993-idm1.jpg",
