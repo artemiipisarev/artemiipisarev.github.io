@@ -9,7 +9,7 @@ window.SITE = {
   "rows": [
     {
       "title": "recents ",
-      "size": "m",
+      "size": "f",
       "photos": [
         "img-0337-pcj0.jpg",
         "img-0993-idm1.jpg",
