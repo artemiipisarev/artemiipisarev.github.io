@@ -414,8 +414,9 @@ html.skip-intro .intro { animation: none; opacity: 1; top: 28px; left: var(--pad
   html.skip-intro .intro { top: auto; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); transform: none; }
 }
 
-/* Footer: Credits link above the name, centred, on every page */
-footer { display: grid; justify-items: center; gap: 18px; }
-.foot-link { color: var(--text); font-size: .68rem; letter-spacing: .32em; text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 4px; transition: border-color .2s; }
-.foot-link:hover { border-color: var(--text); }
+/* Footer, bottom right corner: small white "credits" next to the faint "editor access" */
+.foot-right { position: absolute; right: var(--pad); bottom: 14px; display: flex; gap: 16px; align-items: baseline; }
+.foot-right .edit { position: static; }
+.foot-link { color: #fff; font-size: .5rem; letter-spacing: .2em; text-transform: uppercase; }
+.foot-link:hover { opacity: .7; }
 .foot-link[hidden] { display: none; }
