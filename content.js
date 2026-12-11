@@ -5,7 +5,8 @@ window.SITE = {
   "cover": [
     "bkk-web-puc-7w56.jpg",
     "bkk-web-pic-2-xcqu.jpg",
-    "dsc07819-d8qe.jpg"
+    "untitled-december-09-2026-at-11-37-08-6-jtwl.jpg",
+    "untitled-december-09-2026-at-11-37-08-7-h2n2.jpg"
   ],
   "coverHeight": 100,
   "rows": [
