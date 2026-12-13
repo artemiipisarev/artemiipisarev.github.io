@@ -231,21 +231,28 @@ html:not(.skip-intro) body:not(.revealed) { overflow: hidden; }
 .contact .section-label { text-align: center; }
 .big-link {
   display: inline-block;
-  margin-top: 30px;
-  font-size: clamp(1rem, 3.4vw, 1.6rem);
+  font-size: inherit;
   font-weight: 400;
   letter-spacing: -.01em;
   border-bottom: 1px solid var(--line);
   word-break: break-all;
   transition: border-color .2s;
 }
-.big-link:hover { border-color: var(--text); }
-.contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+.big-link:hover, a.contact-line:hover .big-link { border-color: var(--text); }
+.contact-links { display: flex; flex-direction: column; align-items: center; gap: 22px; margin: 0 0 22px; }
+.contact-links:empty { display: none; }
+.contact-line {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6em;
   margin: 0;
+  font-size: clamp(1rem, 3.4vw, 1.6rem);
+  line-height: 1.3;
+}
+.contact-line .lbl { color: var(--muted); }
+.contact-line .ico {
+  width: 1.15em; height: 1.15em; flex: none;
+  background: currentColor;
+  -webkit-mask: url(icons/instagram.png) center / contain no-repeat;
+          mask: url(icons/instagram.png) center / contain no-repeat;
 }
 .btn {
   display: inline-flex;
@@ -396,22 +403,16 @@ footer .edit:hover { opacity: .8; }
 .credits-page .credits { min-height: 70svh; padding-top: clamp(110px, 16vw, 180px); }
 .credits-empty { color: var(--muted); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; }
 
-/* ---------- Phones: the name ends at the bottom left and stays there ---------- */
+/* ---------- Phones: the name is part of the header, top left, same as on a computer ---------- */
 @media (max-width: 700px) {
-  .intro { top: auto; bottom: 50%; transform: translate(-50%, 50%); }
-  body.revealed .intro { animation: introMoveM 1.9s cubic-bezier(.65, 0, .25, 1) 1.1s both; }
-  @keyframes introMoveM {
-    from { opacity: 1; bottom: 50%; left: 50%; transform: translate(-50%, 50%); font-size: clamp(.8rem, 1.5vw, 1.2rem); }
-    to   { opacity: 1; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); left: var(--pad); transform: translate(0, 0); font-size: .72rem; }
-  }
-  .mark { top: auto; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); transform: none; }
+  .intro, .mark { letter-spacing: .1em; }
 }
 
 /* Already seen in this tab (moving between pages): no loading screen, the name is simply in its place */
 html.skip-intro .loader { display: none; }
 html.skip-intro .intro { animation: none; opacity: 1; top: 28px; left: var(--pad); transform: translate(0, -50%); font-size: .72rem; }
 @media (max-width: 700px) {
-  html.skip-intro .intro { top: auto; bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px)); transform: none; }
+  html.skip-intro .intro { letter-spacing: .1em; }
 }
 
 /* Footer, bottom right corner: small white "credits" next to the faint "editor access" */
@@ -420,3 +421,10 @@ html.skip-intro .intro { animation: none; opacity: 1; top: 28px; left: var(--pad
 .foot-link { color: #fff; font-size: .5rem; letter-spacing: .2em; text-transform: uppercase; }
 .foot-link:hover { opacity: .7; }
 .foot-link[hidden] { display: none; }
+
+/* Very narrow phones: tighter menu so it never touches the name */
+@media (max-width: 380px) {
+  .topbar { gap: 11px; }
+  .topbar a { font-size: .52rem; letter-spacing: .1em; }
+  .topbar a::after { right: .1em; }
+}

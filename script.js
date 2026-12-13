@@ -467,39 +467,43 @@
   const contact = $('.contact');
   const mail = $('.big-link', contact);
   const linkBox = $('.contact-links', contact);
+  // Email line:  Email: name@example.com   (same look as the Instagram line)
   if (C.email) {
     mail.href = `mailto:${C.email}`;
     mail.textContent = C.email;
+    mail.classList.add('big-link');
+    const line = document.createElement('p');
+    line.className = 'contact-line';
+    const lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = 'Email:';
+    mail.parentNode.insertBefore(line, mail);
+    line.append(lbl, mail);
   } else {
     mail.remove();
   }
   (C.links || []).forEach((l) => {
     if (!l || !l.url) return;
     const a = document.createElement('a');
-    a.className = 'btn';
+    a.className = 'contact-line';
     a.href = l.url;
     a.target = '_blank';
     a.rel = 'noopener';
-    const ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    ico.setAttribute('viewBox', '0 0 24 24');
-    ico.setAttribute('class', 'i');
-    ico.setAttribute('aria-hidden', 'true');
-    ico.innerHTML = '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/>';
-    a.appendChild(ico);
-    const name = document.createElement('span');
-    name.textContent = l.label || l.url;
-    a.appendChild(name);
-    // Show the @username that is in the link (instagram.com/username)
     const m = /instagram\.com\/([^/?#]+)/i.exec(l.url);
+    const text = document.createElement('span');
+    text.className = 'big-link';
     if (m) {
-      const tag = document.createElement('small');
-      tag.textContent = '@' + m[1].replace(/^@/, '');
-      a.appendChild(tag);
+      // Instagram: the logo, then @username (taken from the link)
+      const ico = document.createElement('span');
+      ico.className = 'ico';
+      ico.setAttribute('aria-hidden', 'true');
+      a.appendChild(ico);
+      a.setAttribute('aria-label', 'Instagram');
+      text.textContent = '@' + m[1].replace(/^@/, '');
+    } else {
+      text.textContent = l.label || l.url;
     }
-    const arrow = document.createElement('i');
-    arrow.textContent = '\u2197';
-    arrow.setAttribute('aria-hidden', 'true');
-    a.appendChild(arrow);
+    a.appendChild(text);
     linkBox.appendChild(a);
   });
   if (!C.email && !linkBox.children.length) contact.hidden = true;
