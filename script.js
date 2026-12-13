@@ -441,31 +441,23 @@
     $('#cover').remove();
   }
 
-  /* ---------- Recents: the photos of the rows, one under the other, never cropped, no looping ---------- */
+  /* ---------- Recents: full screen, scrolls sideways on a computer (no loop); stacked downwards on a phone. Never cropped ---------- */
   const recents = $('#recents');
   if (recents) {
     const all = (SITE.rows || []).flatMap((r) => (r.photos || []).filter(Boolean));
-    all.forEach((f, i) => {
-      const fig = document.createElement('figure');
-      fig.className = 'rphoto ph';
-      fig.style.setProperty('--h', hue(i));
-      const m = mediaEl(f);
-      if (m.tagName === 'IMG') m.loading = 'lazy';
-      const setAR = () => {
-        const w = m.naturalWidth || m.videoWidth, hh = m.naturalHeight || m.videoHeight;
-        if (w && hh) fig.style.setProperty('--ar', (w / hh).toFixed(4));
-      };
-      m.addEventListener('load', setAR);
-      m.addEventListener('loadedmetadata', setAR);
-      m.addEventListener('error', () => fig.classList.add('missing'));
-      fig.appendChild(m);
-      recents.appendChild(fig);
-    });
     if (!all.length) {
       const p = document.createElement('p');
       p.className = 'page-empty';
       p.textContent = 'Nothing here yet';
       recents.appendChild(p);
+    } else {
+      const car = document.createElement('div');
+      car.className = 'carousel rcar';
+      car.tabIndex = 0;
+      car.setAttribute('aria-label', 'Recents');
+      car.innerHTML = '<div class="track"></div>';
+      recents.appendChild(car);
+      buildCarousel(car, all, '', { cw: true, stack: true });
     }
   }
 

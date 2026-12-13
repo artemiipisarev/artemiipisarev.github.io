@@ -359,20 +359,23 @@ footer .edit:hover { opacity: .8; }
 .page .section-label { border-top: 0; padding-top: 0; }
 .page-empty { margin: 0; color: var(--muted); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
 
-/* ---------- Recents: photos one under the other, own shape, never cropped, no looping ---------- */
-.recents {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: clamp(84px, 11vw, 120px) var(--pad) 0;
-  display: flex; flex-direction: column; gap: 10px;
+/* ---------- Recents: full screen height, own width, never cropped; scrolls sideways (no loop) ---------- */
+.rcar { height: 100svh; min-height: 420px; background: #000; }
+.rcar .track { height: 100%; align-items: center; }
+.rcar .slide {
+  width: auto; max-width: none;
+  height: min(100%, calc(var(--cw, 100vw) / var(--ar)));
+  aspect-ratio: var(--ar);
 }
-.rphoto { --ar: .8; margin: 0; position: relative; overflow: hidden; aspect-ratio: var(--ar); }
-.rphoto img, .rphoto video {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover;                 /* the box already has the photo's own shape, so nothing is cut off */
-  display: block;
+.rcar .slide img, .rcar .slide video { object-fit: contain; }
+.page-empty { padding-top: clamp(110px, 16vw, 180px); }
+/* Phones: photos stack downwards, each the full width of the screen */
+@media (max-width: 700px) {
+  .rcar { height: auto; min-height: 0; touch-action: auto; cursor: default; }
+  .rcar .track { flex-direction: column; width: 100%; height: auto; transform: none !important; }
+  .rcar .slide { width: 100% !important; height: auto; aspect-ratio: var(--ar); }
+  .rcar .slide img, .rcar .slide video { object-fit: cover; }   /* box already matches the photo's shape */
 }
-.rphoto.missing img, .rphoto.missing video { display: none; }
 
 /* ---------- Menu: simple button top right, black panel slides in from the right ---------- */
 .menu-btn {
