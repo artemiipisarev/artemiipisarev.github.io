@@ -313,6 +313,10 @@ footer {
   background: #000;
 }
 .lb .slide img, .lb .slide video { object-fit: contain; }
+/* Phones: every photo is the same height (landscape ones are simply wider, swipe along), never cropped */
+@media (max-width: 700px) {
+  .lb .slide, .lb .slide.ph { height: 100%; }
+}
 
 /* Buttons and counter sit on top of the photo */
 .lb-top {

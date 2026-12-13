@@ -111,6 +111,10 @@
     const stacked = () => !!opts.stack && window.matchMedia('(max-width: 700px)').matches;   // phones: photos go downwards
     let maxX = 0;                           // furthest a non-looping carousel can go
     let setW = 0, slideW = 0, offs = [], wids = [], x = 0, v = 0, raf = 0, last = 0, wheelT = 0;
+    const auto = !!opts.auto && loop;       // slow self-scroll: stops when touched, comes back after a minute
+    const REST = 60000;
+    let pausedUntil = performance.now() + 1200, resumeAt = 0, autoRaf = 0, autoLast = 0, inView = false;
+    const poke = () => { pausedUntil = performance.now() + REST; };
 
     const applyAR = (img) => {
       const w = img.naturalWidth || img.videoWidth, hgt = img.naturalHeight || img.videoHeight;
@@ -177,11 +181,11 @@
       offs = wids.map((_, i) => wids.slice(0, i).reduce((a, b) => a + b, 0));
       slideW = wids[0];
       setW = wids.reduce((a, b) => a + b, 0);
-      maxX = Math.max(0, setW - car.clientWidth);
+      maxX = loop ? setW : Math.max(0, setW - car.clientWidth);   // a looping carousel can always be dragged
       if (opts.start && !userMoved) x = offs[opts.start] || 0;   // photos are still loading: stay on the chosen one
       if (!loop || !setW) { wrap(); render(); return; }
       // Enough copies that the screen is always full, however few photos there are
-      const need = 1 + Math.ceil(car.clientWidth / setW);
+      const need = stacked() ? 1 : 1 + Math.ceil(car.clientWidth / setW);   // phones stack the cover: no copies
       let have = track.children.length / N;
       while (have < need) {
         originals.forEach((o) => {
@@ -241,6 +245,7 @@
     let userMoved = false;
     let id = null, sx = 0, sy = 0, lx = 0, intent = null, moved = false, samples = [];
     car.addEventListener('pointerdown', (e) => {
+      poke();
       if (stacked() || maxX <= 0 || (e.pointerType === 'mouse' && e.button !== 0)) return;
       stop();
       userMoved = true;
@@ -275,6 +280,7 @@
     const end = (e) => {
       if (e.pointerId !== id) return;
       id = null;
+      poke();
       car.classList.remove('grabbing');
       if (intent === null && e.type === 'pointerup' && opts.onTap) opts.onTap(e);
       if (intent !== 'x') return;
@@ -296,6 +302,7 @@
       const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
       if (!dx) return;
       e.preventDefault();
+      poke();
       stop();
       userMoved = true;
       x += dx;
@@ -310,17 +317,42 @@
       const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!dir) return;
       e.preventDefault();
+      poke();
       userMoved = true;
       if (opts.snap) stepTo(dir);
       else { v += dir * 1.4; glide(); }
     });
+
+    // Slow automatic drift so visitors see it is a carousel. Only while on screen, and never while touched.
+    let io = null;
+    if (auto) {
+      const autoTick = (t) => {
+        autoRaf = 0;
+        if (!inView) return;
+        autoRaf = requestAnimationFrame(autoTick);
+        const dt = Math.min(32, t - autoLast);
+        autoLast = t;
+        if (document.hidden || stacked() || id !== null || raf || t < pausedUntil || !setW) { resumeAt = 0; return; }
+        if (!resumeAt) resumeAt = t;
+        const k = Math.min(1, (t - resumeAt) / 1500);              // eases in, never jerks into motion
+        const pxPerMs = Math.max(25, Math.min(55, setW / 45)) / 1000;   // a full loop in about 45 to 80 seconds
+        x += pxPerMs * dt * k * k * (3 - 2 * k);
+        wrap();
+        render();
+      };
+      io = new IntersectionObserver(([en]) => {
+        inView = en.isIntersecting;
+        if (inView && !autoRaf) { autoLast = performance.now(); autoRaf = requestAnimationFrame(autoTick); }
+      }, { threshold: 0.2 });
+      io.observe(car);
+    }
 
     window.addEventListener('resize', layout);
     layout();
     if (opts.start) { x = offs[opts.start] || 0; wrap(); render(); }
     return {
       step: (d) => { userMoved = true; stepTo(d); },
-      destroy() { stop(); clearTimeout(wheelT); window.removeEventListener('resize', layout); },
+      destroy() { stop(); if (io) io.disconnect(); cancelAnimationFrame(autoRaf); clearTimeout(wheelT); window.removeEventListener('resize', layout); },
     };
   }
 
@@ -393,6 +425,7 @@
       hero.style.setProperty('--halo', Y > 128 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.4)');
     };
     buildCarousel($('#cover'), cover, '', {
+      loop: true,              // on a computer the cover loops (you move it yourself, it does not scroll by itself)
       cw: true,
       stack: true,
       onMove: setInk,
@@ -423,7 +456,7 @@
     car.innerHTML = '<div class="track"></div>';
     sec.appendChild(car);
     rowsBox.appendChild(sec);
-    buildCarousel(car, files, r.title || '', { loop: true });   // rows loop, every photo the same height
+    buildCarousel(car, files, r.title || '', { loop: true, auto: true });   // rows loop and drift slowly, every photo the same height
   });
 
   /* ---------- Collections ---------- */
