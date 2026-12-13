@@ -7,25 +7,14 @@
   <meta name="description" content="Artemii Pisarev">
   <meta name="theme-color" content="#0a0a0a">
   <meta property="og:title" content="Artemii Pisarev">
-  <link rel="stylesheet" href="style.css?v=20261217">
+  <link rel="stylesheet" href="style.css?v=20261218">
   <script>try{var n=performance.getEntriesByType('navigation')[0];if(sessionStorage.getItem('introSeen')&&!(n&&n.type==='reload'))document.documentElement.classList.add('skip-intro');sessionStorage.setItem('introSeen','1')}catch(e){}</script>
 </head>
-<body>
+<body class="has-loader" data-page="home">
 
   <!-- LOADING SCREEN: black, with the name (the name itself is the h1 below) -->
   <div class="loader" aria-hidden="true"></div>
   <noscript><style>.loader{display:none}body:not(.revealed){overflow:auto}.intro{opacity:1}</style></noscript>
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  </svg>
-
-  <!-- TOP BAR -->
-  <nav class="topbar" aria-label="Main">
-    <a href="#top">Home</a>
-    <a href="#albums">Collections</a>
-    <a href="#contact">Contact</a>
-  </nav>
 
   <!-- COVER: photos come from content.js -->
   <header class="hero" id="top">
@@ -33,40 +22,12 @@
     <h1 class="intro" aria-label="Artemii Pisarev">Artemii Pisarev</h1>
   </header>
 
-  <!-- ROWS: built from content.js -->
-  <main id="rows"></main>
-
-  <!-- COLLECTIONS: built from content.js -->
-  <section class="albums" id="albums">
-    <h2 class="section-label">Collections</h2>
-    <div class="albums-grid"></div>
-  </section>
-
-  <!-- CONTACT: set in content.js -->
-  <section class="contact" id="contact">
-    <h2 class="section-label">Contact</h2>
-    <p class="contact-links"></p>
-    <a class="big-link" href="#"></a>
-  </section>
-
   <footer>
-    <span class="foot-name">Artemii Pisarev</span>
-    <span class="foot-right">
-      <a class="foot-link" href="credits.html" hidden>credits</a>
-      <a class="edit" href="admin.html">editor access</a>
-    </span>
+    <a class="edit" href="admin.html">editor access</a>
   </footer>
-
-  <!-- FULL-SCREEN VIEWER -->
-  <div class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <div class="lb-top">
-      <div class="lb-title"></div>
-      <button class="lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
-    </div>
-  </div>
 
   <!-- content.js is always fetched fresh so published changes show up right away -->
   <script>document.write('<script src="content.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="script.js?v=20261217"></script>
+  <script src="script.js?v=20261218"></script>
 </body>
 </html>

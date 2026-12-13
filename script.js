@@ -4,7 +4,8 @@
 
   /* Owner preview: the photo builder opens the site with your unpublished changes */
   let previewUrls = {};
-  if (/[?&]preview=1/.test(location.search)) {
+  const previewOn = /[?&]preview=1/.test(location.search);
+  if (previewOn) {
     try {
       const p = JSON.parse(localStorage.getItem('sitePreview') || 'null');
       if (p && p.site) { SITE = p.site; previewUrls = p.urls || {}; }
@@ -54,7 +55,7 @@
 
   /* ---------- Full-screen viewer: the same smooth carousel engine, and it loops ---------- */
   const lb = $('.lb');
-  const lbTitle = $('.lb-title', lb);
+  const lbTitle = lb && $('.lb-title', lb);
   let lbApi = null, lbCar = null, lbIdx = 0, lbTotal = 0, lbTtl = '';
 
   const label = () => {
@@ -98,9 +99,9 @@
     label();
     lbCar.focus({ preventScroll: true });
   }
-  $('.lb-close', lb).addEventListener('click', () => closeLb());
+  if (lb) $('.lb-close', lb).addEventListener('click', () => closeLb());
   document.addEventListener('keydown', (e) => {
-    if (!lb.hidden && e.key === 'Escape') closeLb();
+    if (lb && !lb.hidden && e.key === 'Escape') closeLb();
   });
 
   /* ---------- Carousel: drag with momentum, loops forever, no gaps ---------- */
@@ -406,7 +407,7 @@
   }
 
   const cover = (SITE.cover || []).filter(Boolean);
-  if (cover.length) {
+  if (hero && cover.length) {
     // Cover shape: by default photos fill the screen's height and keep their own width.
     const hp = [100, 90, 80, 70, 60].includes(+SITE.coverHeight) ? +SITE.coverHeight : 100;
     hero.classList.add('fit-height');
@@ -435,35 +436,49 @@
         if (c) { colours[i] = c; setInk(lastP); }
       },
     });
-  } else {
+  } else if (hero) {
     hero.classList.add('empty');
     $('#cover').remove();
   }
 
-  /* ---------- Rows ---------- */
-  const rowsBox = $('#rows');
-  (SITE.rows || []).forEach((r, ri) => {
-    const files = (r.photos || []).filter(Boolean);
-    if (!files.length) return;
-    const sec = document.createElement('section');
-    const size = ['auto', 's', 'm', 'l', 'xl', 'f', 'custom'].includes(r.size) ? r.size : 'auto';
-    sec.className = `row size-${size}`;
-    if (size === 'custom') sec.style.setProperty('--rh', `${Math.max(20, Math.min(100, +r.height || 60))}svh`);
-    sec.setAttribute('aria-label', `Photos ${ri + 1}`);
-    const car = document.createElement('div');
-    car.className = 'carousel';
-    car.tabIndex = 0;
-    car.innerHTML = '<div class="track"></div>';
-    sec.appendChild(car);
-    rowsBox.appendChild(sec);
-    buildCarousel(car, files, r.title || '', { loop: true, auto: true });   // rows loop and drift slowly, every photo the same height
-  });
+  /* ---------- Recents: the photos of the rows, one under the other, never cropped, no looping ---------- */
+  const recents = $('#recents');
+  if (recents) {
+    const all = (SITE.rows || []).flatMap((r) => (r.photos || []).filter(Boolean));
+    all.forEach((f, i) => {
+      const fig = document.createElement('figure');
+      fig.className = 'rphoto ph';
+      fig.style.setProperty('--h', hue(i));
+      const m = mediaEl(f);
+      if (m.tagName === 'IMG') m.loading = 'lazy';
+      const setAR = () => {
+        const w = m.naturalWidth || m.videoWidth, hh = m.naturalHeight || m.videoHeight;
+        if (w && hh) fig.style.setProperty('--ar', (w / hh).toFixed(4));
+      };
+      m.addEventListener('load', setAR);
+      m.addEventListener('loadedmetadata', setAR);
+      m.addEventListener('error', () => fig.classList.add('missing'));
+      fig.appendChild(m);
+      recents.appendChild(fig);
+    });
+    if (!all.length) {
+      const p = document.createElement('p');
+      p.className = 'page-empty';
+      p.textContent = 'Nothing here yet';
+      recents.appendChild(p);
+    }
+  }
 
   /* ---------- Collections ---------- */
   const albumsSec = $('.albums');
-  const grid = $('.albums-grid', albumsSec);
-  const cols = (SITE.collections || []).filter((c) => c && (c.photos || []).some(Boolean));
-  if (!cols.length) albumsSec.hidden = true;
+  const grid = albumsSec && $('.albums-grid', albumsSec);
+  const cols = albumsSec ? (SITE.collections || []).filter((c) => c && (c.photos || []).some(Boolean)) : [];
+  if (albumsSec && !cols.length) {
+    const p = document.createElement('p');
+    p.className = 'page-empty';
+    p.textContent = 'Nothing here yet';
+    albumsSec.appendChild(p);
+  }
   cols.forEach((c, ci) => {
     const files = c.photos.filter(Boolean);
     const fig = document.createElement('figure');
@@ -498,6 +513,7 @@
   /* ---------- Contact ---------- */
   const C = SITE.contact || {};
   const contact = $('.contact');
+  if (contact) {
   const mail = $('.big-link', contact);
   const linkBox = $('.contact-links', contact);
   // Email line:  Email: name@example.com   (same look as the Instagram line)
@@ -539,36 +555,89 @@
     a.appendChild(text);
     linkBox.appendChild(a);
   });
-  if (!C.email && !linkBox.children.length) contact.hidden = true;
+  if (!C.email && !linkBox.children.length) {
+    const p = document.createElement('p');
+    p.className = 'page-empty';
+    p.textContent = 'Nothing here yet';
+    contact.appendChild(p);
+  }
+  }
 
-  /* ---------- Credits live on their own page (credits.html); the menu link shows only if there are any ---------- */
-  const hasCredits = (SITE.credits || []).some((c) => c && (c.name || c.role));
-
-  /* ---------- Top bar: highlight the section you are in ---------- */
-  const navLinks = [...document.querySelectorAll('.topbar a[href^="#"]')];
-  const creditsLink = $('.foot-link');
-  if (creditsLink && hasCredits) creditsLink.hidden = false;
-  const navTargets = navLinks.map((a) => $(a.getAttribute('href')));
-  navLinks.forEach((a, i) => { if (!navTargets[i] || navTargets[i].hidden) a.hidden = true; });
-  const bar = $('.topbar');
-  const markNav = () => {
-    // The header (Home, Collections, Contact) slides in as soon as you scroll down a little
-    bar.classList.toggle('show', window.scrollY > 40);
-    const y = window.scrollY + window.innerHeight * 0.4;
-    let k = 0;
-    navTargets.forEach((t, i) => { if (t && !t.hidden && t.offsetTop <= y) k = i; });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-      for (let i = navTargets.length - 1; i >= 0; i--) {
-        if (navTargets[i] && !navTargets[i].hidden) { k = i; break; }
-      }
+  /* ---------- Credits page ---------- */
+  const credits = (SITE.credits || []).filter((c) => c && (c.name || c.role));
+  const creditBox = $('.credit-list');
+  if (creditBox) {
+    if (!credits.length) {
+      const p = document.createElement('p');
+      p.className = 'page-empty';
+      p.textContent = 'Nothing here yet';
+      creditBox.appendChild(p);
     }
-    navLinks.forEach((a, i) => a.classList.toggle('on', i === k));
+    credits.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'credit';
+      if (c.role) { const r = document.createElement('small'); r.textContent = c.role; row.appendChild(r); }
+      const n = c.url ? document.createElement('a') : document.createElement('span');
+      n.textContent = c.name || c.url || '';
+      if (c.url) { n.href = c.url; n.target = '_blank'; n.rel = 'noopener'; }
+      row.appendChild(n);
+      creditBox.appendChild(row);
+    });
+  }
+
+  /* ---------- Menu: a button top right; a black panel slides in from the right ---------- */
+  const hasRecents = (SITE.rows || []).some((r) => r && (r.photos || []).some(Boolean));
+  const hasMemories = (SITE.collections || []).some((c) => c && (c.photos || []).some(Boolean));
+  const hasContact = !!C.email || (C.links || []).some((l) => l && l.url);
+  const hasCredits = credits.length > 0;
+  const here = document.body.dataset.page || 'home';
+  const qs = previewOn ? '?preview=1' : '';
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+  const btn = mk('button', 'menu-btn', 'Menu');
+  btn.type = 'button';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'menu');
+  const shade = mk('div', 'menu-shade');
+  const panel = mk('nav', 'menu');
+  panel.id = 'menu';
+  panel.setAttribute('aria-label', 'Main');
+  panel.inert = true;
+  const ul = mk('ul');
+  [['home', 'Home', 'index.html', true], ['recents', 'Recents', 'recents.html', hasRecents],
+   ['memories', 'Memories', 'memories.html', hasMemories], ['contact', 'Contact', 'contact.html', hasContact]]
+    .filter((p) => p[3]).forEach(([key, name, href]) => {
+      const li = mk('li'), a = mk('a', '', name);
+      a.href = href + qs;
+      if (key === here) a.setAttribute('aria-current', 'page');
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  const foot = mk('div', 'menu-foot');
+  foot.appendChild(mk('span', '', `\u00A9 ${new Date().getFullYear()} Artemii Pisarev`));
+  if (hasCredits) { const cl = mk('a', '', 'Credits'); cl.href = 'credits.html' + qs; foot.appendChild(cl); }
+  panel.append(ul, foot);
+  document.body.append(shade, panel, btn);
+
+  const setMenu = (open) => {
+    document.body.classList.toggle('menu-open', open);
+    btn.textContent = open ? 'Close' : 'Menu';
+    btn.setAttribute('aria-expanded', String(open));
+    panel.inert = !open;
+    if (open) { const f = $('a', panel); if (f) f.focus({ preventScroll: true }); } else btn.focus({ preventScroll: true });
   };
-  window.addEventListener('scroll', markNav, { passive: true });
-  window.addEventListener('resize', markNav);
-  markNav();
+  btn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  shade.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false);
+  });
+  panel.addEventListener('click', (e) => {            // the link to the page you are already on just closes the menu
+    const a = e.target.closest('a');
+    if (a && a.getAttribute('aria-current') === 'page') { e.preventDefault(); setMenu(false); window.scrollTo(0, 0); }
+  });
 
   /* ---------- Loading screen: black + the name; once the first cover photo is ready it fades to reveal the cover ---------- */
+  if (!$('.loader')) return;
   const firstMedia = $('#cover .slide img, #cover .slide video');
   const mediaReady = new Promise((res) => {
     if (!firstMedia) return res();

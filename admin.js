@@ -202,22 +202,26 @@
   }
 
   /* ---------- Sections ---------- */
+  // Each section has a Preview button that opens the matching page of the site with your unpublished changes
+  const PAGES = { Cover: 'index.html', Recents: 'recents.html', Memories: 'memories.html', Contact: 'contact.html', Credits: 'credits.html' };
   const section = (title, blurb, ...body) =>
     h('section', { class: 'section' },
-      h('div', { class: 'section-head' }, h('h2', {}, title), blurb ? h('p', {}, blurb) : ''),
+      h('div', { class: 'section-head' },
+        h('div', {}, h('h2', {}, title), blurb ? h('p', {}, blurb) : ''),
+        PAGES[title] ? h('button', { type: 'button', class: 'small ghost', title: `Open the ${title} page with your changes`, onclick: () => preview(PAGES[title]) }, 'Preview ↗') : ''),
       ...body);
 
   /* "Make a collection from these photos": moves them out of the cover or row into a new collection */
   function toCollection(list) {
     const wrap = h('span', { class: 'inline' });
     const showButton = () => {
-      wrap.replaceChildren(h('button', { type: 'button', class: 'small ghost', disabled: !list.length, title: list.length ? '' : 'Add photos first', onclick: showForm }, 'Create collection from these photos'));
+      wrap.replaceChildren(h('button', { type: 'button', class: 'small ghost', disabled: !list.length, title: list.length ? '' : 'Add photos first', onclick: showForm }, 'Create memory from these photos'));
     };
     const showForm = () => {
-      const name = h('input', { type: 'text', placeholder: 'New collection name, e.g. Phuket 2026', 'aria-label': 'Collection name' });
-      const pick = h('select', { 'aria-label': 'Which collection', onchange: () => { name.hidden = pick.value !== 'new'; if (!name.hidden) name.focus(); } },
-        h('option', { value: 'new' }, '+ New collection'),
-        site.collections.map((c, i) => h('option', { value: String(i) }, c.title || `Untitled collection ${i + 1}`)));
+      const name = h('input', { type: 'text', placeholder: 'New memory name, e.g. Phuket 2026', 'aria-label': 'Memory name' });
+      const pick = h('select', { 'aria-label': 'Which memory', onchange: () => { name.hidden = pick.value !== 'new'; if (!name.hidden) name.focus(); } },
+        h('option', { value: 'new' }, '+ New memory'),
+        site.collections.map((c, i) => h('option', { value: String(i) }, c.title || `Untitled memory ${i + 1}`)));
       const go = () => {
         const n = list.length;
         let title;
@@ -227,7 +231,7 @@
           site.collections.push({ title, photos: [...list] });
         } else {
           const c = site.collections[+pick.value];
-          title = c.title || 'the collection';
+          title = c.title || 'the memory';
           c.photos.push(...list);             // added at the end of that collection
         }
         list.length = 0;                      // the cover or row is now empty, ready for different photos
@@ -255,14 +259,9 @@
   function rowsSection() {
     const box = h('div', { class: 'stack' });
     site.rows.forEach((r, ri) => {
-      const sel = h('select', { onchange: (e) => { r.size = e.target.value; changed(); } },
-        SIZES.map(([k, label]) => h('option', { value: k, selected: r.size === k }, label)));
       box.append(h('div', { class: 'card' },
         h('div', { class: 'card-head' },
           h('strong', {}, `Row ${ri + 1}`),
-          h('label', { class: 'inline' }, 'Name ', h('input', { type: 'text', value: r.title, placeholder: 'optional', oninput: (e) => { r.title = e.target.value; touch(); } })),
-          h('label', { class: 'inline' }, 'Height ', sel),
-          r.size === 'custom' ? heightSlider(r) : '',
           h('span', { class: 'spacer' }),
           toCollection(r.photos),
           h('button', { type: 'button', class: 'small ghost', disabled: ri === 0, title: 'Move row up', onclick: () => move(site.rows, ri, ri - 1) }, '↑'),
@@ -271,7 +270,7 @@
         strip(r.photos)));
     });
     box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.rows.push({ title: '', size: 'auto', height: 60, photos: [] }); changed(); } }, '+ Add row')));
-    return section('Rows', 'Rows of photos under the cover. They loop sideways. Photos are never cropped; with "Auto" every photo in a row gets the same height (smaller ones are scaled up to match), or pick a size yourself.', box);
+    return section('Recents', 'The Recents page: these photos scroll downwards, one under the other, in this order (Row 1 first). Photos are never cropped and do not loop.', box);
   }
 
   function collectionsSection() {
@@ -279,15 +278,15 @@
     site.collections.forEach((c, ci) => {
       box.append(h('div', { class: 'card' },
         h('div', { class: 'card-head' },
-          h('input', { type: 'text', class: 'title-input', value: c.title, placeholder: 'Collection name, e.g. Bali 2026 or Maya', oninput: (e) => { c.title = e.target.value; touch(); } }),
+          h('input', { type: 'text', class: 'title-input', value: c.title, placeholder: 'Memory name, e.g. Bali 2026 or Maya', oninput: (e) => { c.title = e.target.value; touch(); } }),
           h('button', { type: 'button', class: 'small ghost', disabled: ci === 0, title: 'Move up', onclick: () => move(site.collections, ci, ci - 1) }, '↑'),
           h('button', { type: 'button', class: 'small ghost', disabled: ci === site.collections.length - 1, title: 'Move down', onclick: () => move(site.collections, ci, ci + 1) }, '↓'),
-          h('button', { type: 'button', class: 'small ghost danger', onclick: () => { if (!c.photos.length || confirm('Remove this collection from the site? Your uploaded photos stay in the repo.')) { site.collections.splice(ci, 1); changed(); } } }, 'Remove')),
+          h('button', { type: 'button', class: 'small ghost danger', onclick: () => { if (!c.photos.length || confirm('Remove this memory from the site? Your uploaded photos stay in the repo.')) { site.collections.splice(ci, 1); changed(); } } }, 'Remove')),
         strip(c.photos, false),
-        h('p', { class: 'hint' }, 'The first photo is the collection cover.')));
+        h('p', { class: 'hint' }, 'The first photo is the memory cover.')));
     });
-    box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.collections.push({ title: '', photos: [] }); changed(); } }, '+ Add collection')));
-    return section('Collections', 'Name them after trips or people. Visitors open a collection from the Collections part of the site.', box);
+    box.append(h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { site.collections.push({ title: '', photos: [] }); changed(); } }, '+ Add memory')));
+    return section('Memories', 'Name them after trips or people. Visitors open a memory from the Memories page of the site.', box);
   }
 
   function contactSection() {
@@ -299,7 +298,7 @@
         h('input', { type: 'url', value: l.url, placeholder: 'https://...', oninput: (e) => { l.url = e.target.value; touch(); } }),
         h('button', { type: 'button', class: 'small ghost danger', onclick: () => { C.links.splice(li, 1); changed(); } }, 'Remove')));
     });
-    return section('Contact', 'Shown in the Contact part of the site.',
+    return section('Contact', 'Shown on the Contact page of the site.',
       h('div', { class: 'fields' },
         h('input', { type: 'email', value: C.email, placeholder: 'Your email address', oninput: (e) => { C.email = e.target.value; touch(); } }),
         links,
@@ -318,7 +317,7 @@
         h('button', { type: 'button', class: 'small ghost', title: 'Move down', disabled: i === list.length - 1, onclick: () => move(list, i, i + 1) }, '\u2193'),
         h('button', { type: 'button', class: 'small ghost danger', onclick: () => { list.splice(i, 1); changed(); } }, 'Remove')));
     });
-    return section('Credits', 'Shown at the bottom of the site, centred. Leave it empty to hide the Credits part.',
+    return section('Credits', 'Shown on the Credits page (opened from the Credits link at the bottom of the menu). Leave it empty to hide that link.',
       rows,
       h('div', {}, h('button', { type: 'button', class: 'ghost', onclick: () => { list.push({ role: '', name: '', url: '' }); changed(); } }, '+ Add credit')));
   }
@@ -433,13 +432,13 @@
   }
 
   /* ---------- Preview (opens the real site with your unpublished changes) ---------- */
-  function preview() {
+  function preview(page = 'index.html') {
     const urls = {};
     for (const p of usedPhotos()) { const v = pending.get(p); if (v) urls[p] = v.url; }
     try {
       localStorage.setItem('sitePreview', JSON.stringify({ site: JSON.parse(contentText().replace(/^(\/\/.*\n)+window\.SITE = /, '').replace(/;\s*$/, '')), urls }));
     } catch (_) { setStatus('Could not start the preview in this browser.', 'warn'); return; }
-    window.open('index.html?preview=1', '_blank');
+    window.open(page + '?preview=1', '_blank');
   }
 
   /* ---------- Password: the GitHub key is locked inside vault.json ----------
@@ -599,7 +598,7 @@
 
   /* ---------- Go ---------- */
   $('#publish').addEventListener('click', publish);
-  $('#preview').addEventListener('click', preview);
+  $('#preview').addEventListener('click', () => preview());
   $('#signout').addEventListener('click', signOut);
   window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   init();

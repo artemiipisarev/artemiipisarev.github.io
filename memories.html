@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Memories - Artemii Pisarev</title>
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="stylesheet" href="style.css?v=20261218">
+  <script>try{sessionStorage.setItem("introSeen","1")}catch(e){}</script>
+</head>
+<body class="page" data-page="memories">
+  <p class="mark">Artemii Pisarev</p>
+
+  <!-- MEMORIES: built from content.js -->
+  <section class="albums" id="albums">
+    <h2 class="section-label">Memories</h2>
+    <div class="albums-grid"></div>
+  </section>
+
+  <footer>
+    <a class="edit" href="admin.html">editor access</a>
+  </footer>
+
+  <!-- FULL-SCREEN VIEWER -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+  <div class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="lb-top">
+      <div class="lb-title"></div>
+      <button class="lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+
+  <!-- content.js is always fetched fresh so published changes show up right away -->
+  <script>document.write('<script src="content.js?t=' + Date.now() + '"><\/script>');</script>
+  <script src="script.js?v=20261218"></script>
+</body>
+</html>

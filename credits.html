@@ -5,17 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Credits - Artemii Pisarev</title>
   <meta name="theme-color" content="#0a0a0a">
-  <link rel="stylesheet" href="style.css?v=20261217">
+  <link rel="stylesheet" href="style.css?v=20261218">
   <script>try{sessionStorage.setItem("introSeen","1")}catch(e){}</script>
 </head>
-<body class="credits-page">
+<body class="page" data-page="credits">
   <p class="mark">Artemii Pisarev</p>
-
-  <nav class="topbar always" aria-label="Main">
-    <a href="index.html">Home</a>
-    <a href="index.html#albums" class="to-albums" hidden>Collections</a>
-    <a href="index.html#contact">Contact</a>
-  </nav>
 
   <section class="credits" id="credits">
     <h2 class="section-label">Credits</h2>
@@ -23,14 +17,11 @@
   </section>
 
   <footer>
-    <span class="foot-name">Artemii Pisarev</span>
-    <span class="foot-right">
-      <a class="foot-link" href="credits.html">credits</a>
-      <a class="edit" href="admin.html">editor access</a>
-    </span>
+    <a class="edit" href="admin.html">editor access</a>
   </footer>
 
+  <!-- content.js is always fetched fresh so published changes show up right away -->
   <script>document.write('<script src="content.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="credits.js?v=20261209"></script>
+  <script src="script.js?v=20261218"></script>
 </body>
 </html>
