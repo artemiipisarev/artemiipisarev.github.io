@@ -544,6 +544,21 @@
     setTimeout(res, 5000);                      // never keep the visitor waiting longer than this
   });
   if (document.documentElement.classList.contains('skip-intro')) return;   // moving between pages: no loading screen
+  // Start the name in the middle of the loading screen (bigger); it glides to its real place (top left) on reveal
+  const nm = $('.intro');
+  if (nm) {
+    const place = () => {
+      nm.style.setProperty('--dx', '0px'); nm.style.setProperty('--dy', '0px'); nm.style.setProperty('--sc', '1');
+      const r = nm.getBoundingClientRect();
+      const fs = parseFloat(getComputedStyle(nm).fontSize) || 11.5;
+      const sc = Math.min(Math.max(innerWidth * 0.015, 12.8), 19.2) / fs;
+      nm.style.setProperty('--sc', sc.toFixed(3));
+      nm.style.setProperty('--dx', (innerWidth / 2 - (r.width * sc) / 2 - r.left).toFixed(1) + 'px');
+      nm.style.setProperty('--dy', (innerHeight / 2 - (r.top + r.height / 2)).toFixed(1) + 'px');
+    };
+    place();
+    addEventListener('resize', () => { if (!document.body.classList.contains('revealed')) place(); });
+  }
   Promise.all([mediaReady, new Promise((r) => setTimeout(r, 1500))]).then(() => {
     document.body.classList.add('revealed');
     const ld = $('.loader');
