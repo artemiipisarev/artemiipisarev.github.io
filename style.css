@@ -244,16 +244,6 @@ html:not(.skip-intro) body.has-loader:not(.revealed) { overflow: hidden; }
 .credit a { border-bottom: 1px solid var(--line); transition: border-color .2s; }
 .credit a:hover { border-color: var(--text); }
 
-/* ---------- Footer ---------- */
-footer {
-  padding: 56px var(--pad) 48px;
-  text-align: center;
-  color: var(--muted);
-  font-size: .68rem;
-  letter-spacing: .32em;
-  text-transform: uppercase;
-}
-
 /* ---------- Full-screen viewer ---------- */
 .lb {
   position: fixed; inset: 0;
@@ -315,18 +305,6 @@ footer {
 }
 
 /* ---------- Owner links ---------- */
-footer { position: relative; }
-/* Editor access: tiny, in the bottom right corner of the page */
-footer .edit {
-  position: absolute;
-  right: var(--pad);
-  bottom: 14px;
-  font-size: .5rem;
-  letter-spacing: .2em;
-  opacity: .3;
-}
-footer .edit:hover { opacity: .8; }
-
 .owner-pill {
   position: fixed; right: 16px; bottom: 16px; z-index: 40;
   padding: 10px 16px; border-radius: 999px;
@@ -422,6 +400,9 @@ body.menu-open { overflow: hidden; }
 }
 .menu-foot a { color: #fff; }
 .menu-foot a:hover { opacity: .7; }
+/* Editor access: tiny and barely visible, bottom right of the menu */
+.menu-edit { align-self: flex-end; margin-top: 16px; color: #fff; font-size: .5rem; letter-spacing: .2em; text-transform: uppercase; opacity: .3; }
+.menu-edit:hover, .menu-edit:focus-visible { opacity: .8; outline: none; }
 
 /* ---------- Phones: the name is part of the header, top left, same as on a computer ---------- */
 @media (max-width: 700px) {

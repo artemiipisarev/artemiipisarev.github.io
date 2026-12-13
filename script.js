@@ -608,7 +608,9 @@
   const foot = mk('div', 'menu-foot');
   foot.appendChild(mk('span', '', `\u00A9 ${new Date().getFullYear()} Artemii Pisarev`));
   if (hasCredits) { const cl = mk('a', '', 'Credits'); cl.href = 'credits.html' + qs; foot.appendChild(cl); }
-  panel.append(ul, foot);
+  const ed = mk('a', 'menu-edit', 'editor access');
+  ed.href = 'admin.html';
+  panel.append(ul, foot, ed);
   document.body.append(shade, panel, btn);
 
   const setMenu = (open) => {
