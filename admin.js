@@ -599,6 +599,7 @@
   /* ---------- Go ---------- */
   $('#publish').addEventListener('click', publish);
   $('#preview').addEventListener('click', () => preview());
+  $('#visitors').addEventListener('click', () => window.open('https://artemiipisarev.goatcounter.com', '_blank', 'noopener'));
   $('#signout').addEventListener('click', signOut);
   window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   init();
