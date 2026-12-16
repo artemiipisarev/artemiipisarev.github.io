@@ -78,6 +78,10 @@ window.SITE = {
       {
         "label": "Instagram",
         "url": "https://www.instagram.com/artemii_pisarev/"
+      },
+      {
+        "label": "TikTok ",
+        "url": "https://www.tiktok.com/@artemiipisarev?_r=1&_t=ZS-9CHBuVoSr1K"
       }
     ]
   }
