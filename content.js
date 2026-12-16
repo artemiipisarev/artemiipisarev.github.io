@@ -16,8 +16,10 @@ window.SITE = {
         "untitled-december-16-2026-at-14-17-45-2-yyl9.jpg",
         "717a4314-2q0f.jpg",
         "untitled-december-16-2026-at-14-17-45-4-zgyj.jpg",
+        "717a4247-j0nq.jpg",
         "681d9267-c281-45e3-a833-81c62a999fd5-1-1-skeq.jpg",
-        "untitled-december-16-2026-at-14-17-45-5-on6e.jpg"
+        "untitled-december-16-2026-at-14-17-45-5-on6e.jpg",
+        "untitled-december-16-2026-at-14-17-45-6-y34d.jpg"
       ]
     },
     {
@@ -25,11 +27,10 @@ window.SITE = {
       "size": "m",
       "photos": [
         "img-0337-pcj0.jpg",
-        "img-0993-idm1.jpg",
-        "untitled-december-09-2026-at-11-37-08-1-nxqk.jpg",
-        "img-0751-8g1l.mp4",
         "untitled-december-09-2026-at-11-37-08-2-fsbe.jpg",
-        "img-0545-18y5.jpg"
+        "img-0993-idm1.jpg",
+        "img-0751-8g1l.mp4",
+        "untitled-december-09-2026-at-11-37-08-1-nxqk.jpg"
       ]
     }
   ],
