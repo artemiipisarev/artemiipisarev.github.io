@@ -261,9 +261,9 @@ html:not(.skip-intro) body.has-loader:not(.revealed) { overflow: hidden; }
   background: #000;
 }
 .lb .slide img, .lb .slide video { object-fit: contain; }
-/* Phones: every photo is the same height (landscape ones are simply wider, swipe along), never cropped */
+/* Phones: not full screen. Every photo is the same height, about half the screen, centred (landscape ones are simply wider, swipe along), never cropped */
 @media (max-width: 700px) {
-  .lb .slide, .lb .slide.ph { height: 100%; }
+  .lb .slide, .lb .slide.ph { height: 50%; }
 }
 
 /* Buttons and counter sit on top of the photo */
