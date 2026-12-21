@@ -15,7 +15,7 @@ window.SITE = {
       "size": "auto",
       "photos": [
         "img-2217-bnh6.jpg",
-        "img-2178-56hk.jpg"
+        "img-2178-ch9e.mp4"
       ]
     },
     {
