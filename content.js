@@ -14,6 +14,13 @@ window.SITE = {
     {
       "size": "auto",
       "photos": [
+        "img-2217-bnh6.jpg",
+        "img-2178-56hk.jpg"
+      ]
+    },
+    {
+      "size": "auto",
+      "photos": [
         "8ee8f6ae-3a4f-450f-825d-5da7ea915a59-j466.jpg",
         "untitled-december-16-2026-at-14-17-45-3--nt0u.gif",
         "717a4314-2q0f.jpg",
